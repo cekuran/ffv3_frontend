@@ -9,9 +9,20 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2300613e'/><circle cx='32' cy='32' r='24' fill='none' stroke='%2397f6c2' stroke-width='2.5'/><text x='32' y='44' font-family='Arial Black,Helvetica,sans-serif' font-size='34' font-weight='900' text-anchor='middle' fill='%2397f6c2'>$</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<!-- Solo los iconos usados (icon_names, en orden alfabético): ~3,5 KB frente a ~128 KB de la fuente completa.
+     Al añadir un icono nuevo con class="material-icons", añádelo también a icon_names. -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@1&icon_names=add,close,delete,description,edit,expand_less,expand_more,folder_special,group,info,lock_reset,open_in_new,print,receipt_long,restart_alt,search,unfold_less,unfold_more&display=block" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   /* === Sistema de diseño Finanzas Familia === */
+  /* Los iconos se escriben con class="material-icons" pero usan la fuente
+     subconjunto de Material Symbols cargada en <head>. */
+  .material-icons {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+    letter-spacing: normal; text-transform: none; display: inline-block;
+    white-space: nowrap; word-wrap: normal; direction: ltr;
+    font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased;
+  }
   :root {
     --primary: #00613e;
     --primary-container: #107c52;
@@ -123,6 +134,16 @@
   }
   @media (min-width: 900px) { .header { padding: var(--s-3) var(--s-9); } .header .user-menu { display: none; } }
   .brand { display: flex; align-items: center; gap: var(--s-3); }
+  /* Estado de sincronización con el servidor (cabecera). */
+  .sync-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-full); font-size: 12px; color: var(--on-surface-variant); background: transparent; border: 1px solid var(--surface-container); cursor: pointer; white-space: nowrap; }
+  .sync-chip:hover { background: var(--surface-container-low); }
+  .sync-chip[hidden] { display: none; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+  .sync-chip[data-estado="sync"] .sync-dot { background: var(--tertiary, #7a5900); animation: sync-pulse 1s ease-in-out infinite alternate; }
+  .sync-chip[data-estado="error"] { color: var(--error); border-color: var(--error-container); }
+  .sync-chip[data-estado="error"] .sync-dot { background: var(--error); }
+  @keyframes sync-pulse { from { opacity: 1; } to { opacity: 0.3; } }
+  @media (prefers-reduced-motion: reduce) { .sync-chip[data-estado="sync"] .sync-dot { animation: none; } }
   .avatar {
     width: 40px; height: 40px; border-radius: var(--r-full);
     background: var(--primary-container); color: var(--on-primary-container);
@@ -492,7 +513,31 @@
   .table .actions { text-align: right; width: 48px; }
   .table .icon-cell { width: 44px; }
   #movBody td.actions { white-space: nowrap; }
+  @media (min-width: 768px) { #movBody td.actions { width: 1%; } }
+  #movBody td.actions .tx-menu-btn { display: inline-grid; vertical-align: middle; }
   #movBody td.actions input[type="checkbox"], #movBulkBar input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; accent-color: var(--primary); cursor: pointer; }
+  #movBody td.mov-fecha { white-space: nowrap; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  @media (min-width: 768px) { #movBody td:nth-child(4) { min-width: 150px; } }
+  #movBody .mov-notas { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  [data-tx-open] { cursor: pointer; }
+  .tx-link { all: unset; font-weight: 600; cursor: pointer; border-radius: 4px; overflow-wrap: anywhere; }
+  .tx-link:hover { text-decoration: underline; }
+  .tx-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .tx-pend { font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+  .is-pendiente { opacity: 0.6; }
+  .is-pendiente .tx-menu-btn { visibility: hidden; }
+  /* Categorías en minúscula: se leen mejor que en mayúsculas compactas. */
+  .pill.pill-cat { text-transform: none; letter-spacing: normal; font-size: 12px; font-weight: 600; }
+  /* Menú de acciones de fila (popover compartido). */
+  .tx-menu { position: fixed; inset: auto; margin: 0; padding: 4px; min-width: 168px; border: 1px solid var(--surface-container); border-radius: var(--r-md, 12px); background: var(--surface-container-lowest, var(--surface)); color: var(--on-surface); box-shadow: var(--shadow-pop); z-index: 300; }
+  .tx-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; border-radius: 8px; cursor: pointer; }
+  .tx-menu button:hover, .tx-menu button:focus-visible { background: var(--surface-container-low); outline: none; }
+  .tx-menu button.is-danger { color: var(--error); }
+  @supports not selector(:popover-open) {
+    .tx-menu:not(.is-open) { display: none; }
+  }
+  /* Filas fuera del primer pantallazo: el navegador no las pinta hasta acercarse. */
+  .mov-row.is-diferida { content-visibility: auto; contain-intrinsic-size: auto none auto 72px; }
   .table-wrap { overflow-x: auto; border-radius: var(--r-xl); border: 1px solid var(--surface-container); background: var(--surface-container-lowest); }
 
   /* Tabla de movimientos: en móvil se reorganiza como tarjetas apiladas
@@ -511,12 +556,20 @@
     .table td:nth-child(3) { order: 2; flex: 1 1 160px; min-width: 0; }
     .table td.num { order: 3; flex: 0 0 auto; padding-left: var(--s-2); font-size: 15px; }
     .table td:nth-child(2) { order: 4; flex: 0 0 auto; font-size: 12px; color: var(--on-surface-variant); }
-    .table td:nth-child(2)::before { content: 'Fecha: '; font-weight: 600; }
     .table td:nth-child(4) { order: 5; flex: 1 1 auto; font-size: 13px; color: var(--on-surface-variant); }
     .table td:nth-child(5) { order: 6; flex: 1 1 100%; }
     .table td:nth-child(6) { order: 7; flex: 0 0 auto; }
-    .table td.actions { order: 8; flex: 1 1 100%; width: auto; text-align: left; display: flex; justify-content: flex-end; gap: 4px; margin-top: var(--s-2); }
+    .table td.actions { order: 8; flex: 0 0 auto; width: auto; margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
     .table td:only-child { flex: 1 1 100%; }
+    .mov-row.is-diferida { contain-intrinsic-size: auto none auto 140px; }
+    /* Movimientos en móvil: 1) icono · descripción · importe  2) fecha · cuenta
+       3) categoría · estado · acciones. Las líneas 2 y 3 se alinean con el texto. */
+    #movBody tr.mov-row { row-gap: 6px; }
+    #movBody td:nth-child(3) { flex: 1 1 calc(100% - 150px); }
+    #movBody td:nth-child(2), #movBody td:nth-child(5) { margin-left: 48px; }
+    #movBody td:nth-child(4) { flex: 1 1 auto; }
+    #movBody td:nth-child(5) { flex: 0 1 auto; }
+    #movBody td.actions { width: max-content; }
   }
 
   /* Conciliaciones: reordena columnas en móvil (Fecha/Cuenta/Sis/Ban/Dif/Acciones). */
@@ -540,21 +593,19 @@
   .tx-amount.neg { color: var(--error); }
   .tx-amount.pos { color: var(--primary); }
   .tx-amount.neutral { color: var(--on-surface-variant); }
-  /* ponytail: en móvil la fila se reorganiza como tarjeta 2x2
-     info | monto / icono | acciones */
+  /* ponytail: en móvil la fila es una sola línea: icono | info | monto | ⋮ */
   @media (max-width: 767px) {
     .tx-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      grid-template-rows: auto auto;
-      gap: var(--s-2) var(--s-3);
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      gap: var(--s-3);
       align-items: center;
     }
-    .tx-main { grid-column: 1; grid-row: 1; min-width: 0; }
-    .tx-amount { grid-column: 2; grid-row: 1; justify-self: end; }
-    .tx-ico { grid-column: 1; grid-row: 2; width: 36px; height: 36px; justify-self: start; }
-    .tx-row > div:last-child { grid-column: 2; grid-row: 2; justify-self: end; display: flex; gap: 2px; }
+    .tx-ico { width: 36px; height: 36px; }
+    .tx-main { min-width: 0; }
+    .tx-amount { justify-self: end; }
   }
+  .tx-row-actions { display: flex; gap: 2px; }
   /* ponytail: tx-row simplificada (sin acciones) — el último hijo (.tx-amount)
      no debe tomar el layout de celda de acciones en móvil. */
   .tx-row-simple > div:last-child { display: block; }
@@ -921,6 +972,17 @@
   .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(8px); background: var(--on-surface); color: var(--surface); padding: 10px 18px; border-radius: var(--r-full); box-shadow: var(--shadow-pop); display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 200; font-size: 14px; font-weight: 500; }
   .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast .ico { color: var(--primary-fixed); width: 18px; height: 18px; }
+  .toast.is-show.has-action { pointer-events: auto; }
+  /* Diálogo de confirmación nativo (<dialog>): foco, Esc y fondo inerte los da el navegador. */
+  .dlg-confirm { border: none; border-radius: var(--r-xl, 24px); padding: var(--s-6, 24px); max-width: min(420px, calc(100vw - 32px)); background: var(--surface-container-lowest, var(--surface)); color: var(--on-surface); box-shadow: var(--shadow-pop); }
+  .dlg-confirm h1 { font-size: 20px; margin: 0 0 var(--s-2, 8px); }
+  .dlg-confirm p { margin: 0 0 var(--s-5, 20px); color: var(--on-surface-variant); }
+  .dlg-confirm p:empty { display: none; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: var(--s-2, 8px); flex-wrap: wrap; }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.4); overflow: hidden; overscroll-behavior: contain; }
+  .toast-action { margin-left: 8px; padding: 4px 10px; border-radius: var(--r-full); color: var(--primary-fixed); font-weight: 700; font-size: 14px; background: transparent; border: none; cursor: pointer; }
+  .toast-action:hover, .toast-action:focus-visible { background: color-mix(in srgb, var(--primary-fixed) 18%, transparent); }
 
   .empty { text-align: center; padding: var(--s-9) var(--s-4); color: var(--on-surface-variant); }
   .empty svg { margin-bottom: var(--s-4); opacity: 0.5; }
@@ -1603,6 +1665,9 @@
       </div>
       <h1>Finanzas</h1>
     </div>
+    <button class="sync-chip" id="syncChip" type="button" data-estado="idle" hidden>
+      <span class="sync-dot" aria-hidden="true"></span><span id="syncChipTxt" role="status">Sincronizado</span>
+    </button>
   </header>
 
   <main class="main">
@@ -2677,6 +2742,17 @@
   </form>
 </div>
 
+<dialog class="dlg-confirm" id="dlgConfirm" aria-labelledby="dlgConfirmTitulo" aria-describedby="dlgConfirmMsg" closedby="any">
+  <form method="dialog">
+    <h1 id="dlgConfirmTitulo">¿Confirmar?</h1>
+    <p id="dlgConfirmMsg"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-outline" value="cancelar" autofocus>Cancelar</button>
+      <button class="btn btn-danger" value="ok" id="dlgConfirmOk">Eliminar</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="sheet bottom" id="sheetConfirm" role="alertdialog" aria-modal="true" aria-labelledby="sheetConfirmTitle">
   <div class="sheet-handle"></div>
   <h3 id="sheetConfirmTitle">Confirmar</h3>
@@ -2799,7 +2875,13 @@
   </div>
 </div>
 
-<div class="toast" id="toast"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span id="toastMsg">Listo</span></div>
+<div class="tx-menu" id="txMenu" role="menu" aria-label="Acciones del movimiento" popover>
+  <button type="button" role="menuitem" data-tx-accion="editar"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75l11-11-3.75-3.75z"/></svg>Editar</button>
+  <button type="button" role="menuitem" data-tx-accion="copiar"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Duplicar</button>
+  <button type="button" role="menuitem" data-tx-accion="eliminar" class="is-danger"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 7h12v13H6zm3-3h6l1 2h4v2H4V6h4z"/></svg>Eliminar</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span id="toastMsg">Listo</span><button type="button" class="toast-action" id="toastAccion" hidden></button></div>
 
 <script>
 const EUR = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
@@ -3088,18 +3170,69 @@ const Estado = {
   // detectar cambios hechos en otra pestaña/usuario y forzar revalidación.
   dataVersion: '',
   // Timestamp local de la última sync exitosa de transacciones.
-  lastTxSyncAt: 0
+  lastTxSyncAt: 0,
+  // true si el listado completo vino de IndexedDB (aún sin revalidar).
+  txCompletas: false,
+  // Guardados/borrados optimistas aún sin confirmar por el servidor.
+  txPendientes: 0
 };
 
 const $$ = (sel, ctx = document) => Array.from((ctx || document).querySelectorAll(sel));
 const $ = (sel, ctx) => (ctx || document).querySelector(sel);
 
-function toast(msg) {
+// opts.accion = { label, fn } añade un botón (p. ej. "Deshacer"); opts.duracion en ms.
+function toast(msg, opts) {
+  const o = opts || {};
   const t = $('#toast'); $('#toastMsg').textContent = msg;
+  const btn = $('#toastAccion');
+  if (btn) {
+    btn.hidden = !o.accion;
+    btn.textContent = o.accion ? o.accion.label : '';
+    btn.onclick = o.accion ? () => { t.classList.remove('is-show'); o.accion.fn(); } : null;
+  }
+  t.classList.toggle('has-action', !!o.accion);
   t.classList.add('is-show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('is-show'), 2400);
+  const cerrar = () => {
+    // No ocultar mientras el foco está en el botón de acción del toast.
+    if (t.contains(document.activeElement)) { toast._t = setTimeout(cerrar, 1000); return; }
+    t.classList.remove('is-show');
+  };
+  toast._t = setTimeout(cerrar, o.duracion || (o.accion ? 6000 : 2400));
 }
+
+// Indicador de sincronización de la cabecera: 'sync' | 'ok' | 'error'.
+const _syncUI = { estado: 'idle', ts: 0, timer: 0 };
+function marcarSync_(estado) {
+  _syncUI.estado = estado;
+  if (estado === 'ok') _syncUI.ts = Date.now();
+  pintarSyncChip_();
+  clearInterval(_syncUI.timer);
+  if (estado === 'ok') _syncUI.timer = setInterval(pintarSyncChip_, 30000);
+}
+function pintarSyncChip_() {
+  const chip = $('#syncChip');
+  if (!chip) return;
+  const pend = Estado.txPendientes || 0;
+  const estado = pend > 0 ? 'sync' : _syncUI.estado;
+  if (estado === 'idle') { chip.hidden = true; return; }
+  chip.hidden = false;
+  chip.dataset.estado = estado;
+  let txt;
+  if (pend > 0) txt = 'Guardando…';
+  else if (estado === 'sync') txt = 'Sincronizando…';
+  else if (estado === 'error') txt = 'Sin conexión · reintentar';
+  else {
+    const min = Math.floor((Date.now() - _syncUI.ts) / 60000);
+    txt = min < 1 ? 'Actualizado' : 'Actualizado hace ' + (min < 60 ? min + ' min' : Math.floor(min / 60) + ' h');
+  }
+  $('#syncChipTxt').textContent = txt;
+  chip.title = estado === 'error' ? 'No se pudo sincronizar. Pulsa para reintentar.' : 'Pulsa para sincronizar ahora';
+}
+$('#syncChip').addEventListener('click', () => {
+  if (Estado.txPendientes > 0) return;
+  sincronizarTransacciones({ render: true, toastOnError: true, notifyConflict: true, showLoading: false });
+});
 
 const API_URL = 'https://finanzas-cors-proxy.marquezhh.workers.dev';
 
@@ -3326,7 +3459,7 @@ function cacheBootstrap_(b) {
   try {
     // ponytail: guardamos solo la parte "base"; las transacciones las trae
     // sincronizarTransacciones y llenarian la cuota de localStorage.
-    const { transacciones, ...base } = (b || {});
+    const { transacciones, parcial, meses_cambiados, ...base } = (b || {});
     localStorage.setItem(bootstrapCacheKey_(), JSON.stringify({ ts: Date.now(), data: base }));
     if (Array.isArray(base.cuentas) && base.cuentas.length) {
       cacheSaldos_(base.cuentas, base.hojaActivaId || '');
@@ -3358,9 +3491,10 @@ function txRecentCacheKey_() {
 
 function cacheTransaccionesRecientes_(txs) {
   try {
-    const recientes = Array.isArray(txs) ? txs.slice(0, TX_RECENT_CACHE_LIMIT) : [];
+    const recientes = Array.isArray(txs) ? txs.filter(t => !t._pendiente).slice(0, TX_RECENT_CACHE_LIMIT) : [];
     localStorage.setItem(txRecentCacheKey_(), JSON.stringify({ ts: Date.now(), data: recientes }));
   } catch (_) { /* cuota llena: seguimos sin cache de transacciones */ }
+  programarGuardadoTxsIdb_();
 }
 
 function readTransaccionesRecientesCache_() {
@@ -3371,6 +3505,135 @@ function readTransaccionesRecientesCache_() {
     if (edad > BOOTSTRAP_CACHE_TTL_MS) return null;
     return { data: c.data, completo: false };
   } catch (_) { return null; }
+}
+
+// === Listado completo de transacciones en IndexedDB ===
+// localStorage no tiene cuota para el listado completo; IndexedDB sí. Con él,
+// un F5 pinta Movimientos completos al instante y la revalidación pide solo
+// los meses que cambiaron (sincronización incremental por hash de mes).
+const TX_IDB_NAME = 'ff_finanzas';
+const TX_IDB_STORE = 'kv';
+let _txIdbPromise = null;
+
+function txIdb_() {
+  if (!('indexedDB' in window)) return Promise.resolve(null);
+  if (!_txIdbPromise) {
+    _txIdbPromise = new Promise(resolve => {
+      try {
+        const req = indexedDB.open(TX_IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(TX_IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+  return _txIdbPromise;
+}
+
+async function txIdbOp_(modo, fn) {
+  const db = await txIdb_();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(TX_IDB_STORE, modo);
+      const req = fn(tx.objectStore(TX_IDB_STORE));
+      tx.oncomplete = () => resolve(req ? req.result : null);
+      tx.onerror = tx.onabort = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+
+function txIdbKey_(hojaId) {
+  return 'txs:' + (localStorage.getItem(AUTH_TOKEN_KEY) || 'anon') + ':' + String(hojaId || '');
+}
+
+async function leerTxsIdb_(hojaId) {
+  const c = await txIdbOp_('readonly', s => s.get(txIdbKey_(hojaId)));
+  if (!c || !Array.isArray(c.data)) return null;
+  if (Date.now() - (c.ts || 0) > BOOTSTRAP_CACHE_TTL_MS) return null;
+  return c;
+}
+
+let _txIdbTimer = 0;
+// Debounce: varias mutaciones seguidas generan una sola escritura.
+function programarGuardadoTxsIdb_() {
+  clearTimeout(_txIdbTimer);
+  _txIdbTimer = setTimeout(() => {
+    if (!Estado.bootstrap || !transaccionesCompletasEnMemoria_()) return;
+    const data = (Estado.bootstrap.transacciones || []).filter(t => !t._pendiente);
+    txIdbOp_('readwrite', s => s.put({
+      ts: Date.now(),
+      data_version: Estado.dataVersion || '',
+      data
+    }, txIdbKey_(Estado.bootstrap.hojaActivaId)));
+  }, 400);
+}
+
+function borrarTxsIdb_() {
+  clearTimeout(_txIdbTimer);
+  return txIdbOp_('readwrite', s => s.clear());
+}
+
+// Copia exacta de fnv1a_ / canonTx_ / hashMesesTx_ de backend/code.js. Si se
+// desalinean solo se reenvían meses de más; nunca se pierden cambios.
+const TX_HASH_CAMPOS = ['owner','id','fecha','tipo','importe','moneda','importe_en_defecto','cuenta_id','subcuenta_id','cuenta_destino_id','subcuenta_destino_id','importe_destino','ratio_conversion','reparto_destino','reparto_categorias','categoria_id','descripcion','estado','recurrente_id','fecha_pago','conciliada_con','notas','fecha_creacion','ultima_edicion_por','fecha_ultima_edicion','establecimiento_id','viaje_id'];
+
+function fnv1a_(str, h) {
+  let x = h == null ? 0x811c9dc5 : h;
+  for (let i = 0; i < str.length; i++) {
+    x ^= str.charCodeAt(i);
+    x = Math.imul(x, 0x01000193);
+  }
+  return x >>> 0;
+}
+
+function canonTx_(t) {
+  return TX_HASH_CAMPOS.map(c => {
+    const v = t[c];
+    if (v == null) return '';
+    return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  }).join('\u001f');
+}
+
+function hashMesesTx_(txs) {
+  const porMes = {};
+  (txs || []).forEach(t => {
+    const mes = String(t.fecha || '').slice(0, 7);
+    (porMes[mes] = porMes[mes] || []).push(t);
+  });
+  const out = {};
+  Object.keys(porMes).forEach(mes => {
+    const filas = porMes[mes].slice().sort((a, b) => {
+      const ia = String(a.id || ''), ib = String(b.id || '');
+      return ia < ib ? -1 : (ia > ib ? 1 : 0);
+    });
+    let h = 0x811c9dc5;
+    filas.forEach(t => { h = fnv1a_(canonTx_(t) + '\u001e', h); });
+    out[mes] = (h >>> 0).toString(16) + ':' + filas.length;
+  });
+  return out;
+}
+
+// Hashes por mes para pedir solo lo que cambió; null si no tenemos el listado
+// completo (o hay altas optimistas en vuelo) y conviene la respuesta completa.
+function mesesClienteParaSync_() {
+  if (!transaccionesCompletasEnMemoria_()) return null;
+  const txs = Estado.bootstrap.transacciones || [];
+  if (txs.some(t => t._pendiente)) return null;
+  return hashMesesTx_(txs);
+}
+
+// Combina una respuesta (completa o parcial) con el listado local.
+function fusionarTxsServidor_(locales, res) {
+  const servidor = Array.isArray(res && res.transacciones) ? res.transacciones : [];
+  if (!res || !res.parcial) return servidor;
+  const cambiados = new Set(res.meses_cambiados || []);
+  if (!cambiados.size) return locales;
+  return (locales || [])
+    .filter(t => !cambiados.has(String(t.fecha || '').slice(0, 7)))
+    .concat(servidor)
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 }
 
 // ponytail: caché local de saldos/cuentas por hoja activa. Permite pintar
@@ -3781,7 +4044,7 @@ function transaccionesCompletasEnMemoria_() {
   if (!Array.isArray(txs)) return false;
   // Tras sincronizarTransacciones siempre hay lastTxSyncAt; el cache de
   // arranque solo trae hasta TX_RECENT_CACHE_LIMIT y no marca lastTxSyncAt.
-  if (Estado.lastTxSyncAt) return true;
+  if (Estado.lastTxSyncAt || Estado.txCompletas) return true;
   // Si hay más de 50, claramente no es el cache acotado.
   if (txs.length > TX_RECENT_CACHE_LIMIT) return true;
   // Sin datos: conviene ir al servidor (puede haber 0 txs reales).
@@ -4263,6 +4526,8 @@ function descartarSesionLocal_() {
   }
   clearSaldosCache_();
   clearApiReadCache_();
+  borrarTxsIdb_();
+  Estado.txCompletas = false;
 }
 
 async function iniciarAppAutenticada() {
@@ -4277,13 +4542,23 @@ async function iniciarAppAutenticada() {
         Estado.bootstrap.cuentas = saldosCache.data;
       }
     }
-    const txCache = readTransaccionesRecientesCache_();
+    // Listado completo de la última sesión (IndexedDB): pinta Movimientos
+    // completos al instante y permite revalidar solo los meses cambiados.
+    const idb = await leerTxsIdb_(Estado.bootstrap.hojaActivaId).catch(() => null);
+    const txCache = idb ? null : readTransaccionesRecientesCache_();
+    if (idb) {
+      Estado.bootstrap.transacciones = idb.data;
+      Estado.txCompletas = true;
+      // Solo cuenta como "sincronizado" si corresponde a la misma versión que
+      // el bootstrap cacheado; si no, el atajo de verificar por versión no aplica.
+      if (idb.data_version && idb.data_version === Estado.bootstrap.data_version) Estado.lastTxSyncAt = idb.ts;
+    }
     // Solo nos saltamos el round-trip de obtenerTransacciones si el
     // bootstrap seguia fresco (F5 dentro de la ventana de revalidacion) Y
     // tenemos algo cacheado con que pintar. Si no hay tx cache (primer uso
     // del navegador, cuota llena, etc.) sincronizamos igual que antes.
-    const usarTxCache = !!(txCache && cache.fresco);
-    if (usarTxCache) Estado.bootstrap.transacciones = txCache.data;
+    const usarTxCache = !!((idb || txCache) && cache.fresco);
+    if (txCache && cache.fresco) Estado.bootstrap.transacciones = txCache.data;
     if (cache.fresco) {
       // Bootstrap fresco: solo faltan las transacciones completas (si no hay
       // cache acotado con que pintar).
@@ -4291,18 +4566,25 @@ async function iniciarAppAutenticada() {
       return;
     }
     // Bootstrap vencido: se pinta con el cache y se revalida con UNA sola
-    // llamada (bootstrap = base + transacciones). Antes eran dos ejecuciones
-    // paralelas (bootstrapBase + obtenerTransacciones/obtenerCuentas) que
-    // releian las mismas hojas.
+    // llamada (bootstrap = base + transacciones). Con el listado completo en
+    // memoria solo viajan los meses que cambiaron.
     pintarAppAutenticada_(true, false);
-    mostrarCargandoTxSync_();
-    call('bootstrap').then(b => {
+    const meses = mesesClienteParaSync_();
+    if (!meses) mostrarCargandoTxSync_();
+    marcarSync_('sync');
+    call('bootstrap', meses).then(b => {
+      const locales = Estado.bootstrap.transacciones || [];
+      b.transacciones = fusionarTxsServidor_(locales, b);
       cacheBootstrap_(b);
       Estado.bootstrap = normalizarBootstrap(b);
-      cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
       Estado.lastTxSyncAt = Date.now();
+      _divisasLeidasEn = Date.now();
+      aplicarDataVersion_(b.data_version);
+      cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
+      marcarSync_('ok');
       pintarAppAutenticada_(false);
     }).catch(err => {
+      marcarSync_('error');
       if (!esErrorAutenticacion(err)) {
         toast('Error al cargar movimientos: ' + ((err && err.message) || err));
         pintarAppAutenticada_(false);
@@ -4319,8 +4601,11 @@ async function iniciarAppAutenticada() {
   const b = await call('bootstrap');
   cacheBootstrap_(b);
   Estado.bootstrap = normalizarBootstrap(b);
-  cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
   Estado.lastTxSyncAt = Date.now();
+  _divisasLeidasEn = Date.now();
+  aplicarDataVersion_(b.data_version);
+  cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
+  marcarSync_('ok');
   pintarAppAutenticada_(true, false);
 }
 
@@ -4875,10 +5160,10 @@ let _sincronizarEstadoNoDisponible = false;
 // Una sola llamada devuelve transacciones + cuentas (o { sin_cambios } si la
 // versión del cliente sigue vigente). Si el backend es anterior, cae al par
 // legacy obtenerTransacciones + obtenerCuentas.
-async function pedirEstadoServidor_(versionCliente) {
+async function pedirEstadoServidor_(versionCliente, mesesCliente) {
   if (!_sincronizarEstadoNoDisponible) {
     try {
-      return await call('sincronizarEstado', versionCliente || '');
+      return await call('sincronizarEstado', versionCliente || '', false, mesesCliente || null);
     } catch (e) {
       if (!/Acci[oó]n no permitida/i.test(String((e && e.message) || e))) throw e;
       _sincronizarEstadoNoDisponible = true;
@@ -4911,8 +5196,14 @@ async function sincronizarTransacciones(opciones) {
   }
   // Coalescer llamadas concurrentes (p. ej. focus + route change).
   if (_syncInFlight && !opts.force) return _syncInFlight;
+  // Con guardados optimistas en vuelo, la respuesta podría pisar la fila
+  // provisional; el último guardado en confirmar relanza la sync si hace falta.
+  if (Estado.txPendientes > 0 && !opts.force) return false;
   const token = ++_txSyncToken;
-  if (opts.showLoading !== false) mostrarCargandoTxSync_();
+  const mesesCliente = mesesClienteParaSync_();
+  // Con el listado completo en pantalla no se vacía la lista: se actualiza en sitio.
+  if (opts.showLoading !== false && !mesesCliente) mostrarCargandoTxSync_();
+  marcarSync_('sync');
   const run = (async () => {
   try {
       const locales = Estado.bootstrap.transacciones || [];
@@ -4922,8 +5213,9 @@ async function sincronizarTransacciones(opciones) {
       && !!Estado.lastTxSyncAt && !!Estado.dataVersion
       && (Date.now() - Estado.lastTxSyncAt) < SYNC_VERIFICAR_MAX_AGE_MS
       && transaccionesCompletasEnMemoria_();
-    const res = await pedirEstadoServidor_(puedeVerificar ? Estado.dataVersion : '');
+    const res = await pedirEstadoServidor_(puedeVerificar ? Estado.dataVersion : '', mesesCliente);
     if (token !== _txSyncToken) return false;
+    marcarSync_('ok');
     if (res && res.sin_cambios) {
       Estado.lastTxSyncAt = Date.now();
       if (opts.render !== false) {
@@ -4932,18 +5224,18 @@ async function sincronizarTransacciones(opciones) {
       }
       return true;
     }
-      const servidor = Array.isArray(res && res.transacciones) ? res.transacciones : [];
+      const servidor = fusionarTxsServidor_(locales, res);
       const diff = resumenDiffTxs_(locales, servidor);
       Estado.bootstrap.transacciones = servidor;
-      cacheTransaccionesRecientes_(servidor);
       Estado.lastTxSyncAt = Date.now();
+      if (res && res.data_version) aplicarDataVersion_(res.data_version);
+      cacheTransaccionesRecientes_(servidor);
       if (res && Array.isArray(res.cuentas)) {
         // Saldos autoritativos en la misma respuesta: sin segunda llamada.
         setCuentasLocales_(res.cuentas);
       } else if (diff.dirty || opts.forceSaldos) {
         await reconciliarSaldosSiHaceFalta_(diff.dirty ? diff : { dirty: true }, opts);
       }
-      if (res && res.data_version) aplicarDataVersion_(res.data_version);
       // Resúmenes del mes actual en cliente: el dashboard no necesita otro
       // round-trip a obtenerResumen tras cada sync.
       // ponytail: DEBE ir después de reconciliarSaldosSiHaceFalta_, porque
@@ -4964,6 +5256,7 @@ async function sincronizarTransacciones(opciones) {
       }
     return true;
   } catch (e) {
+    marcarSync_('error');
     if (opts.toastOnError) toast('Error al cargar movimientos: ' + e.message);
     return false;
     } finally {
@@ -5277,9 +5570,6 @@ function renderDashTx_() {
     ? `<div class="body-sm" style="color: var(--on-surface-variant); padding: 0 0 var(--s-2);">Mostrando 5 de ${total} con filtros</div>`
     : '';
   $('#dashTx').innerHTML = subtitulo + (txs.length ? txs.map(txRow).join('') : emptyHtml('Sin movimientos', 'Registra un gasto o ingreso.'));
-  $$('#dashTx [data-tx-edit]').forEach(b => b.addEventListener('click', () => openTx(b.dataset.txEdit)));
-  $$('#dashTx [data-tx-copy]').forEach(b => b.addEventListener('click', () => openTx(b.dataset.txCopy, true)));
-  $$('#dashTx [data-tx-del]').forEach(b => b.addEventListener('click', () => borrarTx(b.dataset.txDel)));
 }
 
 function emptyHtml(t, s) {
@@ -5289,6 +5579,104 @@ function emptyHtml(t, s) {
     <div class="body-sm">${s}</div>
   </div>`;
 }
+
+// "14 dic" (o "14 dic 25" si no es del año en curso). Fechas ISO YYYY-MM-DD.
+const _fmtFechaCorta = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+const _fmtFechaCortaAnio = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
+function fmtFechaCorta_(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  if (!m) return String(iso || '');
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const f = d.getFullYear() === new Date().getFullYear() ? _fmtFechaCorta : _fmtFechaCortaAnio;
+  return f.format(d).replace('.', '');
+}
+
+function txMenuBtnHtml_(t) {
+  return `<button type="button" class="icon-btn tx-menu-btn" data-tx-menu="${escape(t.id)}" aria-label="Acciones del movimiento" aria-haspopup="menu" aria-expanded="false">${ICONOS.more_vert}</button>`;
+}
+
+// Menú de acciones compartido por todas las filas (un solo elemento en el DOM).
+// Usa la Popover API si existe (top layer + light dismiss); si no, cierre manual.
+const _txMenu = { id: '', btn: null, popover: Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover') };
+function abrirTxMenu_(btn) {
+  const menu = $('#txMenu');
+  if (_txMenu.btn === btn && menuTxAbierto_()) { cerrarTxMenu_(); return; }
+  // El light dismiss del popover ya lo cerró en el pointerdown sobre el mismo botón.
+  if (_txMenu.ultimoBtn === btn && Date.now() - (_txMenu.cerradoEn || 0) < 400) return;
+  cerrarTxMenu_();
+  _txMenu.id = btn.dataset.txMenu;
+  _txMenu.btn = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  _txMenu.abiertoEn = Date.now();
+  if (_txMenu.popover) menu.showPopover(); else menu.classList.add('is-open');
+  const r = btn.getBoundingClientRect();
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  const top = (r.bottom + 4 + h > window.innerHeight) ? Math.max(8, r.top - h - 4) : r.bottom + 4;
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+  const primero = menu.querySelector('button');
+  if (primero) primero.focus();
+}
+function menuTxAbierto_() {
+  const menu = $('#txMenu');
+  return _txMenu.popover ? menu.matches(':popover-open') : menu.classList.contains('is-open');
+}
+function cerrarTxMenu_(devolverFoco) {
+  const menu = $('#txMenu');
+  const btn = _txMenu.btn;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  _txMenu.btn = null;
+  if (menuTxAbierto_()) {
+    if (_txMenu.popover) menu.hidePopover(); else menu.classList.remove('is-open');
+  }
+  if (devolverFoco && btn && document.contains(btn)) btn.focus();
+}
+$('#txMenu').addEventListener('toggle', e => {
+  if (e.newState !== 'closed') return;
+  _txMenu.cerradoEn = Date.now();
+  if (_txMenu.btn) {
+    _txMenu.ultimoBtn = _txMenu.btn;
+    _txMenu.btn.setAttribute('aria-expanded', 'false');
+    _txMenu.btn = null;
+  }
+});
+$('#txMenu').addEventListener('click', e => {
+  const item = e.target.closest('[data-tx-accion]');
+  if (!item) return;
+  const id = _txMenu.id;
+  cerrarTxMenu_();
+  if (item.dataset.txAccion === 'editar') openTx(id);
+  else if (item.dataset.txAccion === 'copiar') openTx(id, true);
+  else if (item.dataset.txAccion === 'eliminar') borrarTx(id);
+});
+$('#txMenu').addEventListener('keydown', e => {
+  const items = $$('#txMenu [data-tx-accion]');
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); cerrarTxMenu_(true); }
+  else if (e.key === 'Tab') cerrarTxMenu_();
+});
+// Delegación: sirve para dashboard, Movimientos y cualquier render futuro sin re-enlazar.
+document.addEventListener('click', e => {
+  const menuBtn = e.target.closest('[data-tx-menu]');
+  if (menuBtn) { e.stopPropagation(); abrirTxMenu_(menuBtn); return; }
+  if (!_txMenu.popover && menuTxAbierto_() && !e.target.closest('#txMenu')) cerrarTxMenu_();
+  const link = e.target.closest('[data-tx-edit-link]');
+  if (link) { openTx(link.dataset.txEditLink); return; }
+  // Clic en cualquier zona "neutra" de la fila abre la edición.
+  const fila = e.target.closest('[data-tx-open]');
+  if (!fila || e.target.closest('button, a, input, select, label, textarea')) return;
+  if (String(window.getSelection && window.getSelection()) !== '') return;
+  openTx(fila.dataset.txOpen);
+});
+window.addEventListener('resize', () => { if (menuTxAbierto_()) cerrarTxMenu_(); });
+// Los eventos scroll llegan en el siguiente frame: se ignoran justo tras abrir
+// (p. ej. un toque al final de un desplazamiento con inercia).
+document.addEventListener('scroll', () => {
+  if (menuTxAbierto_() && Date.now() - (_txMenu.abiertoEn || 0) > 300) cerrarTxMenu_();
+}, { capture: true, passive: true });
 
 function txRow(t) {
   const cat = Estado.bootstrap.categorias.find(c => c.id === t.categoria_id);
@@ -5331,19 +5719,17 @@ function txRow(t) {
     ? (Estado.bootstrap.categorias || []).find(c => c.id === repCatsRow[0].categoria_id) || null
     : null);
   const tituloCat = repCatsRow.length ? etiquetaCategoriasTx_(t) : (cat ? cat.nombre : 'Sin descripción');
-  return `<div class="tx-row">
+  return `<div class="tx-row${t._pendiente ? ' is-pendiente' : ''}" data-tx-open="${escape(t.id)}">
     <div class="tx-ico" style="${tintCat(catRow ? catRow.color : '#00613e')}">${icoMov_(catRow, establecimiento)}</div>
     <div class="tx-main">
       <div class="tx-title">${escape(t.descripcion || tituloCat)}</div>
-      <div class="tx-sub">${escape(t.fecha || '')} · ${detalle}</div>
+      <div class="tx-sub"><time datetime="${escape(t.fecha || '')}">${escape(fmtFechaCorta_(t.fecha))}</time> · ${detalle}${t._pendiente ? ' · <span class="tx-pend">Guardando…</span>' : ''}</div>
     </div>
     <div class="tx-amount ${cls}" style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
       <span>${sign}${fmtMoneda(t.importe, t.moneda || (cta ? cta.moneda : 'EUR'))}</span>${renderImporteDefectoHtml_(t)}
     </div>
-    <div style="display: flex; gap: 2px;">
-      <button class="icon-btn" data-tx-edit="${t.id}" title="Editar">${ICONOS.edit}</button>
-      <button class="icon-btn" data-tx-copy="${t.id}" title="Copiar">${ICONOS.content_copy}</button>
-      <button class="icon-btn" data-tx-del="${t.id}" title="Eliminar">${ICONOS.delete}</button>
+    <div class="tx-row-actions">
+      ${txMenuBtnHtml_(t)}
     </div>
   </div>`;
 }
@@ -5578,7 +5964,7 @@ function archivarCuentaUI(id, archivar, onDone) {
 
 async function borrarCuenta(id) {
   const c = Estado.bootstrap.cuentas.find(c => c.id === id);
-  if (!confirm('¿Eliminar "' + c.nombre + '"? Solo se permite si no tiene movimientos.')) return;
+  if (!await confirmarDialogo_({ titulo: '¿Eliminar "' + c.nombre + '"?', mensaje: 'Solo se permite si no tiene movimientos.' })) return;
   try { setCuentasLocales_(await call('eliminarCuenta', id)); toast('Cuenta eliminada'); refrescarCuentas(); }
   catch (e) { toast('Error: ' + e.message); }
 }
@@ -5669,7 +6055,7 @@ function renderMovimientos() {
   actualizarOrdenMovimientos();
   Estado.movVisibles = lista.map(t => t.id);
   $('#movCount').textContent = lista.length;
-  $('#movBody').innerHTML = lista.length ? lista.map(t => {
+  $('#movBody').innerHTML = lista.length ? lista.map((t, idxFila) => {
     const cat = Estado.bootstrap.categorias.find(c => c.id === t.categoria_id);
     const establecimiento = Estado.bootstrap.establecimientos.find(e => e.id === t.establecimiento_id);
     const cta = Estado.bootstrap.cuentas.find(c => c.id === t.cuenta_id);
@@ -5717,13 +6103,17 @@ function renderMovimientos() {
     const pillsHtml = catEntries.reduce((acc, c) => {
       if (!c || seen.has(c.id)) return acc;
       seen.add(c.id);
-      return acc + `<span class="pill" style="background: ${c.color}33; color: ${c.color};">${escape(c.nombre)}</span>`;
+      return acc + `<span class="pill pill-cat" style="background: ${c.color}33; color: ${c.color};">${escape(c.nombre)}</span>`;
     }, '');
     const catsHtml = pillsHtml || '—';
-    return `<tr>
+    const meta = 'Alta: ' + (t.owner || '—') + ' · Última edición: ' + (t.ultima_edicion_por || t.owner || '—')
+      + (t.fecha_ultima_edicion ? ' · ' + fmtFechaHora(t.fecha_ultima_edicion) : '');
+    // Las filas por debajo del primer pantallazo difieren su render (content-visibility).
+    const diferida = idxFila >= 12 ? ' is-diferida' : '';
+    return `<tr class="mov-row${t._pendiente ? ' is-pendiente' : ''}${diferida}" data-tx-open="${escape(t.id)}">
       <td class="icon-cell"><div class="tx-ico" style="${tintCat(catFila ? catFila.color : '#00613e')}; width: 36px; height: 36px;">${establecimiento && faviconHostEst_(establecimiento) ? faviconImgEst_(establecimiento, 32) : icoCat(catFila)}</div></td>
-      <td>${escape(t.fecha)}</td>
-      <td><div style="font-weight: 600;">${escape(t.descripcion || '—')}</div>${establecimiento ? `<div class="body-sm" style="color: var(--on-surface-variant);">Establecimiento: ${escape(establecimiento.nombre)}</div>` : ''}${t.notas ? `<div class="body-sm" style="color: var(--on-surface-variant);">${escape(t.notas)}</div>` : ''}<div class="body-sm" style="color: var(--on-surface-variant);">Alta: ${escape(t.owner || '—')} · Última edición: ${escape(t.ultima_edicion_por || t.owner || '—')} · ${escape(fmtFechaHora(t.fecha_ultima_edicion))}</div></td>
+      <td class="mov-fecha"><time datetime="${escape(t.fecha || '')}" title="${escape(t.fecha || '')}">${escape(fmtFechaCorta_(t.fecha))}</time></td>
+      <td><button type="button" class="tx-link" data-tx-edit-link="${escape(t.id)}" title="${escape(meta)}">${escape(t.descripcion || '—')}</button>${t._pendiente ? ' <span class="tx-pend">Guardando…</span>' : ''}${establecimiento ? `<div class="body-sm" style="color: var(--on-surface-variant);">${escape(establecimiento.nombre)}</div>` : ''}${t.notas ? `<div class="body-sm mov-notas" style="color: var(--on-surface-variant);">${escape(t.notas)}</div>` : ''}</td>
       <td>${cuentaHtml}</td>
       <td><div style="display: flex; flex-wrap: wrap; gap: 4px;">${catsHtml}</div></td>
       <td><span class="pill ${pill}">${escape(t.estado)}</span></td>
@@ -5733,15 +6123,10 @@ function renderMovimientos() {
       </td>
       <td class="actions">
         <input type="checkbox" data-tx-sel="${escape(t.id)}" ${Estado.movSel.has(t.id) ? 'checked' : ''} aria-label="Seleccionar movimiento">
-        <button class="icon-btn" data-tx-edit="${t.id}">${ICONOS.edit}</button>
-        <button class="icon-btn" data-tx-copy="${t.id}" title="Copiar">${ICONOS.content_copy}</button>
-        <button class="icon-btn" data-tx-del="${t.id}">${ICONOS.delete}</button>
+        ${txMenuBtnHtml_(t)}
       </td>
     </tr>`;
   }).join('') : `<tr><td colspan="8">${emptyHtml('Sin movimientos', 'Crea tu primer gasto o ingreso.')}</td></tr>`;
-  $$('[data-tx-edit]').forEach(b => b.addEventListener('click', () => openTx(b.dataset.txEdit)));
-  $$('[data-tx-copy]').forEach(b => b.addEventListener('click', () => openTx(b.dataset.txCopy, true)));
-  $$('[data-tx-del]').forEach(b => b.addEventListener('click', () => borrarTx(b.dataset.txDel)));
   $$('#movBody [data-tx-sel]').forEach(cb => cb.addEventListener('change', () => {
     if (cb.checked) Estado.movSel.add(cb.dataset.txSel); else Estado.movSel.delete(cb.dataset.txSel);
     actualizarBarraSeleccionMov_();
@@ -5861,35 +6246,91 @@ function aplicarResultadoLote_(res) {
   else renderDashboard();
 }
 
+// Borrado con "Deshacer": la fila desaparece al instante y la llamada al
+// servidor se hace al cerrar la ventana de deshacer (o al salir de la página).
+const TX_BORRADO_DESHACER_MS = 6000;
+const _borradosPendientes = new Map();
+
 async function borrarTx(id) {
-  if (!confirm('¿Eliminar este movimiento?')) return;
-  const txAnterior = (Estado.bootstrap.transacciones || []).find(t => t.id === id) || null;
-  try {
-    const base = txAnterior && txAnterior.fecha_ultima_edicion ? txAnterior.fecha_ultima_edicion : '';
-    await call('eliminarTransaccion', id, base);
-    // Quitar de la lista local y revertir su efecto en saldos (cache local).
-    Estado.bootstrap.transacciones = (Estado.bootstrap.transacciones || []).filter(t => t.id !== id);
-    cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
-    if (txAnterior) actualizarSaldosLocalesTrasTx_(txAnterior, null);
-    refrescarDependientesRecurrentes_();
-    // ponytail: mismo motivo que en aplicarResultadoGuardadoTx_ — si el resumen local
-    // no puede recalcularse (txs incompletas en memoria), reconciliamos en background
-    // para que la serie de balance/evol no quede desfasada hasta el próximo sync.
-    if (!transaccionesCompletasEnMemoria_()) {
-      sincronizarTransacciones({ render: true, toastOnError: false });
+  const txs = Estado.bootstrap.transacciones || [];
+  const idx = txs.findIndex(t => t.id === id);
+  const txAnterior = idx >= 0 ? txs[idx] : null;
+  if (!txAnterior) return;
+  if (txAnterior._pendiente) { toast('Se está guardando este movimiento; espera un momento'); return; }
+  txs.splice(idx, 1);
+  actualizarSaldosLocalesTrasTx_(txAnterior, null);
+  Estado.movSel.delete(id);
+  Estado.txPendientes++;
+  pintarSyncChip_();
+  repintarTrasCambioTx_();
+  const base = txAnterior.fecha_ultima_edicion || '';
+  const restaurar = () => {
+    const lista = Estado.bootstrap.transacciones || [];
+    if (!lista.some(t => t.id === id)) {
+      lista.splice(Math.min(idx, lista.length), 0, txAnterior);
+      actualizarSaldosLocalesTrasTx_(null, txAnterior);
     }
-    if (location.hash.startsWith('#/')) go(location.hash.slice(2));
-    else renderDashboard();
-  toast('Movimiento eliminado');
-  } catch (err) {
-    const conflict = parseConflictError_(err);
-    if (conflict) {
-      await manejarConflictoGuardado_(conflict, 'delete');
-    } else {
-      toast('Error: ' + err.message);
+  };
+  const fin = () => {
+    _borradosPendientes.delete(id);
+    Estado.txPendientes = Math.max(0, Estado.txPendientes - 1);
+    pintarSyncChip_();
+  };
+  const ejecutar = async () => {
+    try {
+      const res = await call('eliminarTransaccion', id, base);
+      fin();
+      marcarSync_('ok');
+      if (res && res.data_version) aplicarDataVersion_(res.data_version);
+      cacheTransaccionesRecientes_(Estado.bootstrap.transacciones);
+      // ponytail: mismo motivo que en aplicarResultadoGuardadoTx_ — si el resumen local
+      // no puede recalcularse (txs incompletas en memoria), reconciliamos en background
+      // para que la serie de balance/evol no quede desfasada hasta el próximo sync.
+      if (!transaccionesCompletasEnMemoria_()) {
+        sincronizarTransacciones({ render: true, toastOnError: false });
+      }
+    } catch (err) {
+      fin();
+      restaurar();
+      repintarTrasCambioTx_();
+      const conflict = parseConflictError_(err);
+      if (conflict) await manejarConflictoGuardado_(conflict, 'delete');
+      else toast('No se pudo eliminar: ' + err.message);
     }
-  }
+  };
+  const timer = setTimeout(ejecutar, TX_BORRADO_DESHACER_MS);
+  _borradosPendientes.set(id, { timer, base });
+  toast('Movimiento eliminado', {
+    duracion: TX_BORRADO_DESHACER_MS,
+    accion: {
+      label: 'Deshacer',
+      fn: () => {
+        if (!_borradosPendientes.has(id)) return;
+        clearTimeout(timer);
+        fin();
+        restaurar();
+        repintarTrasCambioTx_();
+      }
+    }
+  });
 }
+
+// Si el usuario cierra o recarga dentro de la ventana de deshacer, el borrado
+// se envía igualmente (keepalive sobrevive a la descarga de la página).
+window.addEventListener('pagehide', () => {
+  _borradosPendientes.forEach(({ timer, base }, id) => {
+    clearTimeout(timer);
+    try {
+      fetch(API_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'eliminarTransaccion', args: [id, base], token: localStorage.getItem(AUTH_TOKEN_KEY) || '' })
+      });
+    } catch (_) { /* best-effort */ }
+  });
+  _borradosPendientes.clear();
+});
 
 function resumenRecurrentesPorFrecuencia_(recs) {
   // Agrupa plantillas activas por periodo_meses y suma gastos / ingresos / transferencias.
@@ -6068,7 +6509,7 @@ function renderRecurrentes() {
   }));
   $$('[data-rec-edit]').forEach(b => b.addEventListener('click', () => openRec(b.dataset.recEdit)));
   $$('[data-rec-del]').forEach(b => b.addEventListener('click', async () => {
-    if (!confirm('¿Eliminar plantilla?')) return;
+    if (!await confirmarDialogo_({ titulo: '¿Eliminar plantilla?' })) return;
     const recs = await call('eliminarRecurrente', b.dataset.recDel);
     if (Array.isArray(recs)) Estado.bootstrap.recurrentes = recs;
     refrescarDependientesRecurrentes_();
@@ -6268,7 +6709,7 @@ function renderCategorias() {
 
 async function borrarCategoria(id) {
   const cat = Estado.bootstrap.categorias.find(c => c.id === id);
-  if (!cat || !confirm('¿Eliminar categoría?')) return;
+  if (!cat || !await confirmarDialogo_({ titulo: '¿Eliminar la categoría "' + cat.nombre + '"?' })) return;
   try {
     Estado.bootstrap.categorias = await call('eliminarCategoria', id);
     poblarFiltros();
@@ -6332,7 +6773,7 @@ async function renderEstablecimientos() {
 
 async function borrarEstablecimiento(id) {
   const est = Estado.bootstrap.establecimientos.find(e => e.id === id);
-  if (!est || !confirm('¿Eliminar "' + est.nombre + '"?')) return;
+  if (!est || !await confirmarDialogo_({ titulo: '¿Eliminar "' + est.nombre + '"?' })) return;
   try {
     Estado.bootstrap.establecimientos = await call('eliminarEstablecimiento', id);
     limpiarFiltrosInvalidos();
@@ -6487,6 +6928,27 @@ $('#sheetCuentasDetalleClose').addEventListener('click', closeAllSheets);
 // ponytail: refresca el catálogo + tipos de cambio contra el backend. Si el
 // servidor añadió/quító monedas (o cambió el default) actualizamos
 // Estado.bootstrap y repintamos. Llamada al entrar a la vista.
+// Divisas + tipos de cambio en una sola llamada; si el backend desplegado aún
+// no tiene obtenerDivisasYTipos, cae al par de llamadas anterior.
+let _divisasYTiposNoDisponible = false;
+async function pedirDivisasYTipos_() {
+  if (!_divisasYTiposNoDisponible) {
+    try {
+      const r = await call('obtenerDivisasYTipos');
+      return [r.divisas, r.tiposCambio];
+    } catch (e) {
+      if (!/Acci[oó]n no permitida/i.test(String((e && e.message) || e))) throw e;
+      _divisasYTiposNoDisponible = true;
+    }
+  }
+  return Promise.all([call('obtenerDivisas'), call('obtenerTiposCambio')]);
+}
+
+// Los datos de divisas ya vienen en el bootstrap: al abrir la vista solo se
+// revalidan si pasó este tiempo desde la última lectura.
+const DIVISAS_REVALIDAR_MS = 5 * 60 * 1000;
+let _divisasLeidasEn = 0;
+
 async function renderDivisas() {
   // Pintar al instante con lo que ya trae el bootstrap y revalidar en paralelo
   // (antes: pantalla vacía hasta completar dos llamadas secuenciales).
@@ -6495,8 +6957,10 @@ async function renderDivisas() {
     $('#divisasDefaultLabel').textContent = Estado.bootstrap.moneda_por_defecto || String(local.default_codigo || 'EUR').toUpperCase();
     paintDivisas(local);
     paintTiposCambio(Array.isArray(Estado.bootstrap.tiposCambio) ? Estado.bootstrap.tiposCambio : []);
+    if (Date.now() - _divisasLeidasEn < DIVISAS_REVALIDAR_MS) return;
   }
-  const [div, tcs] = await Promise.all([call('obtenerDivisas'), call('obtenerTiposCambio')]);
+  const [div, tcs] = await pedirDivisasYTipos_();
+  _divisasLeidasEn = Date.now();
   Estado.bootstrap.divisas = div;
   Estado.bootstrap.tiposCambio = tcs;
   Estado.bootstrap.moneda_por_defecto = String(div.default_codigo || 'EUR').toUpperCase();
@@ -6583,7 +7047,8 @@ function openTipoCambio() {
 }
 
 function refrescarDivisasDespuesDeOperacion_() {
-  return Promise.all([call('obtenerDivisas'), call('obtenerTiposCambio')]).then(([div, tcs]) => {
+  return pedirDivisasYTipos_().then(([div, tcs]) => {
+    _divisasLeidasEn = Date.now();
     Estado.bootstrap.divisas = div;
     Estado.bootstrap.moneda_por_defecto = String(div.default_codigo || 'EUR').toUpperCase();
     $('#divisasDefaultLabel').textContent = Estado.bootstrap.moneda_por_defecto;
@@ -8066,9 +8531,32 @@ function openConfirm({ title, message, danger = false, confirmLabel = 'Confirmar
 const pedirConfirmacion = (message, confirmLabel, danger, onConfirm) =>
   openConfirm({ message, confirmLabel, danger, onConfirm });
 
+// Confirmación modal con <dialog> nativo (sustituye a window.confirm). Funciona
+// también encima de un sheet abierto, porque no cierra los sheets.
+function confirmarDialogo_({ titulo, mensaje = '', confirmar = 'Eliminar', peligro = true } = {}) {
+  const dlg = $('#dlgConfirm');
+  $('#dlgConfirmTitulo').textContent = titulo || '¿Confirmar?';
+  $('#dlgConfirmMsg').textContent = mensaje;
+  const ok = $('#dlgConfirmOk');
+  ok.textContent = confirmar;
+  ok.className = peligro ? 'btn btn-danger' : 'btn btn-primary';
+  return new Promise(resolve => {
+    dlg.addEventListener('close', () => {
+      const v = dlg.returnValue;
+      dlg.returnValue = '';
+      resolve(v === 'ok');
+    }, { once: true });
+    dlg.showModal();
+  });
+}
+
 // === Tx sheet ===
 function openTx(id, copiar) {
   const origen = id ? Estado.bootstrap.transacciones.find(t => t.id === id) : null;
+  if (origen && origen._pendiente && !copiar) {
+    toast('Se está guardando este movimiento; espera un momento');
+    return;
+  }
   // Copia: se precargan los datos de la original como una transacción nueva
   // (sin id ni vínculo recurrente, fecha de hoy).
   Estado.editing = copiar ? null : origen;
@@ -9014,43 +9502,101 @@ $('#formTx').addEventListener('submit', async (e) => {
     const previa = (Estado.bootstrap.transacciones || []).find(t => t.id === txId);
     if (previa && previa.fecha_ultima_edicion) tx.base_fecha_ultima_edicion = previa.fecha_ultima_edicion;
   }
-  Estado.guardandoTx = true;
-  const btnLabel = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
   // Snapshot de la tx previa (si es edición) para revertir su efecto en saldos locales.
   const txAnterior = (txId
     ? (Estado.bootstrap.transacciones || []).find(t => t.id === txId)
     : null) || null;
+  // Guardado optimista: el sheet se cierra ya y la fila aparece como
+  // "Guardando…"; si el servidor falla se revierte y se ofrece reintentar.
+  closeAllSheets();
+  guardarTxOptimista_(tx, { txAnterior, recurrenteOn, recPlantillaId: Estado.recPlantillaId });
+});
+
+// Fila provisional con los campos que pinta la UI (el servidor rellena el resto).
+function construirTxOptimista_(tx, txAnterior) {
+  const user = ((Estado.bootstrap.sesion && Estado.bootstrap.sesion.user) || '').trim();
+  const def = Estado.bootstrap.moneda_por_defecto || 'EUR';
+  const fila = Object.assign({}, txAnterior || {}, tx, {
+    id: tx.id || ('tmp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    _pendiente: true,
+    owner: (txAnterior && txAnterior.owner) || user,
+    ultima_edicion_por: user,
+    fecha_creacion: (txAnterior && txAnterior.fecha_creacion) || new Date().toISOString(),
+    importe_en_defecto: String(tx.moneda || def).toUpperCase() === def ? tx.importe : '',
+    reparto_destino: (tx.reparto_destino || []).length ? JSON.stringify(tx.reparto_destino) : '',
+    reparto_categorias: (tx.reparto_categorias || []).length ? JSON.stringify(tx.reparto_categorias) : ''
+  });
+  ['recurrente_plantilla', 'recurrente_periodo_meses', 'recurrente_dia', 'base_fecha_ultima_edicion', 'force_duplicate']
+    .forEach(k => { delete fila[k]; });
+  return fila;
+}
+
+function repintarTrasCambioTx_() {
+  refrescarDependientesRecurrentes_();
+  if (location.hash.startsWith('#/')) go(location.hash.slice(2));
+  else renderDashboard();
+}
+
+// Quita la fila provisional y deshace su efecto en saldos. Si una sync ya
+// reemplazó el listado (la fila no está), los saldos son del servidor: no se tocan.
+function revertirTxOptimista_(optimista, txAnterior) {
+  const txs = Estado.bootstrap.transacciones || [];
+  const idx = txs.findIndex(t => t.id === optimista.id && t._pendiente);
+  if (idx < 0) return;
+  if (txAnterior) txs[idx] = txAnterior; else txs.splice(idx, 1);
+  actualizarSaldosLocalesTrasTx_(optimista, txAnterior);
+}
+
+async function guardarTxOptimista_(tx, ctx) {
+  const { txAnterior, recurrenteOn, recPlantillaId } = ctx;
+  const optimista = construirTxOptimista_(tx, txAnterior);
+  const txs = Estado.bootstrap.transacciones || [];
+  const idx = txAnterior ? txs.findIndex(t => t.id === txAnterior.id) : -1;
+  if (idx >= 0) txs[idx] = optimista; else txs.unshift(optimista);
+  Estado.bootstrap.transacciones = txs;
+  actualizarSaldosLocalesTrasTx_(txAnterior, optimista);
+  Estado.txPendientes++;
+  pintarSyncChip_();
+  repintarTrasCambioTx_();
+  const terminar = () => {
+    Estado.txPendientes = Math.max(0, Estado.txPendientes - 1);
+    revertirTxOptimista_(optimista, txAnterior);
+    pintarSyncChip_();
+  };
   try {
     const result = await call('guardarTransaccion', tx);
-    if (Estado.recPlantillaId && !recurrenteOn) {
-      const recs = await call('eliminarRecurrente', Estado.recPlantillaId);
-      if (Array.isArray(recs)) Estado.bootstrap.recurrentes = recs;
-      refrescarDependientesRecurrentes_();
-    }
-    // Refresco ligero: usa el payload del backend y/o actualiza saldos en local.
+    terminar();
+    marcarSync_('ok');
     aplicarResultadoGuardadoTx_(result, txAnterior);
     if (result && result.data_version) aplicarDataVersion_(result.data_version);
-    closeAllSheets();
     toast('Transacción guardada');
+    if (recPlantillaId && !recurrenteOn) {
+      try {
+        const recs = await call('eliminarRecurrente', recPlantillaId);
+        if (Array.isArray(recs)) Estado.bootstrap.recurrentes = recs;
+        refrescarDependientesRecurrentes_();
+      } catch (e) { toast('Guardada, pero no se pudo quitar la plantilla: ' + e.message); }
+    }
   } catch (err) {
+    terminar();
+    repintarTrasCambioTx_();
     const conflict = parseConflictError_(err);
     if (conflict) {
       await manejarConflictoGuardado_(conflict, 'tx');
-    } else {
-      const dup = parseDuplicateError_(err);
-      if (dup) {
-        await manejarDuplicadoGuardado_(dup, () => call('guardarTransaccion', Object.assign({}, tx, { force_duplicate: true })));
-      } else {
-        toast('Error: ' + err.message);
-      }
+      return;
     }
+    const dup = parseDuplicateError_(err);
+    if (dup) {
+      await manejarDuplicadoGuardado_(dup, () =>
+        guardarTxOptimista_(Object.assign({}, tx, { force_duplicate: true }), ctx));
+      return;
+    }
+    toast('No se pudo guardar: ' + err.message, {
+      accion: { label: 'Reintentar', fn: () => guardarTxOptimista_(tx, ctx) },
+      duracion: 10000
+    });
   }
-  finally {
-    Estado.guardandoTx = false;
-    if (btn) { btn.disabled = false; btn.textContent = btnLabel || 'Guardar'; }
-  }
-});
+}
 function poblarSelect(sel, items, val, label) {
   const el = $(sel); if (!el) return;
   el.innerHTML = '<option value="">—</option>' + items.map(i => `<option value="${i.id}" ${i.id === val ? 'selected' : ''}>${escape(label(i))}</option>`).join('');
@@ -9208,7 +9754,7 @@ $('#formCuenta').addEventListener('submit', async (e) => {
 async function borrarSubcuenta(id, parentId) {
   const parent = Estado.bootstrap.cuentas.find(c => c.id === parentId);
   const sub = parent && (parent.subcuentas || []).find(s => s.id === id);
-  if (!confirm('¿Eliminar la subcuenta "' + (sub ? sub.nombre : '') + '"?')) return;
+  if (!await confirmarDialogo_({ titulo: '¿Eliminar la subcuenta "' + (sub ? sub.nombre : '') + '"?' })) return;
   try {
     setCuentasLocales_(await call('eliminarCuenta', id));
     refrescarCuentas();
