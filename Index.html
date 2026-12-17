@@ -453,6 +453,32 @@
     padding: 14px 16px; font-size: 16px; outline: none; transition: border-color 0.2s, background 0.2s;
   }
   .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); background: var(--surface-container-lowest); }
+  /* Select con favicons (establecimientos): customizable select nativo. Sin soporte se ve el
+     <select> de siempre sólo con texto. */
+  @supports (appearance: base-select) {
+    select.select-rich, select.select-rich::picker(select) { appearance: base-select; }
+    select.select-rich { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    select.select-rich > button { display: flex; align-items: center; min-width: 0; flex: 1; text-align: start; }
+    select.select-rich selectedcontent { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    select.select-rich selectedcontent .opt-ico.is-empty { display: none; }
+    select.select-rich selectedcontent .opt-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    select.select-rich::picker-icon { color: var(--on-surface-variant); transition: rotate .2s; }
+    select.select-rich:open::picker-icon { rotate: 180deg; }
+    select.select-rich::picker(select) {
+      min-width: anchor-size(width); max-height: min(60dvh, 420px); margin-block: 4px; padding: 6px;
+      background: var(--surface-container-lowest); color: var(--on-surface);
+      border: 1px solid var(--surface-container); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+    }
+    select.select-rich option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-md); font-size: 14px; cursor: pointer; }
+    select.select-rich option::checkmark { display: none; }
+    select.select-rich option:hover, select.select-rich option:focus-visible { background: var(--surface-container-low); outline: none; }
+    /* Seleccionada: fondo de color + negrita (no sólo color). */
+    select.select-rich option:checked { background: var(--primary-container); color: var(--on-primary-container); font-weight: 700; }
+    .select-rich .opt-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--on-surface-variant); }
+    .select-rich .opt-ico img, .select-rich .opt-ico svg { width: 20px; height: 20px; }
+    .select-rich option:checked .opt-ico { color: inherit; }
+    .dash-heat-ctrls .dash-heat-est { min-width: 210px; }
+  }
   .textarea { min-height: 80px; resize: vertical; }
 
   .seg { display: flex; flex-wrap: wrap; padding: 4px; gap: 8px; background: var(--surface-container-low); border-radius: var(--r-md); }
@@ -1914,7 +1940,7 @@
                 <span class="is-on" id="heatMesLabel" aria-live="polite">—</span>
                 <button type="button" data-heat-nav="1" aria-label="Mes siguiente">›</button>
               </div>
-              <select class="select dash-heat-est" id="heatEst" aria-label="Establecimiento del mapa de calor">
+              <select class="select select-rich dash-heat-est" id="heatEst" aria-label="Establecimiento del mapa de calor">
                 <option value="">Todos los establecimientos</option>
               </select>
             </div>
@@ -1989,7 +2015,7 @@
           <div class="field"><label>Cuenta</label><select class="select" id="filtroCuenta"><option value="">Todas</option></select></div>
           <div class="field" id="wrapFiltroSubcuenta" style="display: none;"><label>Subcuenta</label><select class="select" id="filtroSubcuenta"><option value="">Todas</option></select></div>
           <div class="field"><label>Categoría</label><select class="select" id="filtroCategoria"><option value="">Todas</option></select></div>
-          <div class="field"><label>Establecimiento</label><select class="select" id="filtroEstablecimiento"><option value="">Todos</option></select></div>
+          <div class="field"><label for="filtroEstablecimiento">Establecimiento</label><select class="select select-rich" id="filtroEstablecimiento"><option value="">Todos</option></select></div>
           <div class="field"><label>Tipo de movimiento</label><select class="select" id="filtroTipo"><option value="">Todos</option><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option><option value="transferencia">Transferencia</option><option value="devolucion">Devolución</option></select></div>
         </div>
         <div class="field-row" style="margin-bottom: var(--s-3);">
@@ -3221,6 +3247,14 @@ function faviconImgEst_(est, size) {
   // ponytail: pide siempre el máximo (64) y deja al navegador encajar al px
   // de display con object-fit:contain. Cubre retina/HiDPI sin caché por tamaño.
   return `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" width="${px}" height="${px}" style="border-radius: 4px; object-fit: contain;" onerror="this.replaceWith(document.createTextNode(''))">`;
+}
+// Opciones de <select class="select-rich"> con el favicon del establecimiento. Con
+// `appearance: base-select` se ve el icono (y <selectedcontent> lo repite en el botón); sin soporte
+// (Firefox) el navegador descarta las etiquetas dentro de <option> y queda sólo el texto.
+const SELECT_RICH_BTN = '<button><selectedcontent></selectedcontent></button>';
+function opcionEstHtml_(value, texto, est, selected) {
+  const ico = !est ? '' : (faviconHostEst_(est) ? faviconImgEst_(est, 20) : ICONOS.store);
+  return `<option value="${escape(value)}"${selected ? ' selected' : ''}><span class="opt-ico${est ? '' : ' is-empty'}" aria-hidden="true">${ico}</span><span class="opt-txt">${escape(texto)}</span></option>`;
 }
 // ponytail: el backend guarda un `orden` por subcuenta (drag-reorder),
 // pero las vistas siempre las muestran alfabéticas.
@@ -4890,9 +4924,13 @@ function aplicarRestriccionSinHojas() {
   document.querySelectorAll(navSels).forEach(el => { el.style.display = el.dataset.route === 'admin' ? '' : 'none'; });
   if (fab) fab.style.display = 'none';
   if (fabMenu) fabMenu.classList.remove('is-open');
+  if (fab) fab.setAttribute('aria-expanded', 'false');
   const fabBackdrop = $('#fabBackdrop');
   if (fabBackdrop) fabBackdrop.hidden = true;
-  if (fab) fab.setAttribute('aria-expanded', 'false');
+  const fabManage = $('#fabManage');
+  if (fabManage) fabManage.hidden = true;
+  const fabActions = $('#fabActions');
+  if (fabActions) fabActions.hidden = false;
   if (!isAdmin) {
     if (banner) banner.style.display = 'none';
     return;
@@ -5973,9 +6011,9 @@ function poblarHeatEst_(txs) {
   const cfg = Estado.heat;
   const valido = !cfg.est || (cfg.est === '__ninguno__' ? sinEst > 0 : ests.some(e => e.id === cfg.est));
   if (!valido) cfg.est = '';
-  const opts = '<option value="">Todos los establecimientos</option>'
-    + ests.map(e => `<option value="${escape(e.id)}">${escape(e.nombre)} (${cuenta.get(e.id)})</option>`).join('')
-    + (sinEst ? `<option value="__ninguno__">Sin establecimiento (${sinEst})</option>` : '');
+  const opts = SELECT_RICH_BTN + opcionEstHtml_('', 'Todos los establecimientos')
+    + ests.map(e => opcionEstHtml_(e.id, `${e.nombre} (${cuenta.get(e.id)})`, e)).join('')
+    + (sinEst ? opcionEstHtml_('__ninguno__', `Sin establecimiento (${sinEst})`) : '');
   // No reescribir si no cambia: un sync en segundo plano cerraría el desplegable abierto.
   if (sel && sel.dataset.opts !== opts) { sel.innerHTML = opts; sel.dataset.opts = opts; }
   if (sel) sel.value = cfg.est;
@@ -11019,8 +11057,8 @@ function poblarFiltroEstablecimiento_() {
   if (!el) return;
   const ests = (Estado.bootstrap.establecimientos || []).slice().sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { sensitivity: 'base' }));
   const val = Estado.filtros.establecimiento_id;
-  el.innerHTML = '<option value="">Todos</option><option value="__ninguno__"' + (val === '__ninguno__' ? ' selected' : '') + '>Sin establecimiento</option>'
-    + ests.map(e => `<option value="${escape(e.id)}" ${e.id === val ? 'selected' : ''}>${escape(e.nombre)}</option>`).join('');
+  el.innerHTML = SELECT_RICH_BTN + opcionEstHtml_('', 'Todos', null, !val) + opcionEstHtml_('__ninguno__', 'Sin establecimiento', null, val === '__ninguno__')
+    + ests.map(e => opcionEstHtml_(e.id, e.nombre, e, e.id === val)).join('');
 }
 // Filtra por rango de monto sobre el importe mostrado (t.importe, en la moneda de la transacción).
 function filtrarPorMonto_(lista, f) {
@@ -11266,6 +11304,10 @@ function closeFabMenu() {
   fabMenu.classList.remove('is-open');
   fabButton.setAttribute('aria-expanded', 'false');
   $('#fabBackdrop').hidden = true;
+  // Al cerrar se vuelve siempre a la lista de acciones: no se conserva el panel de gestión.
+  fabGestionTipo = '';
+  $('#fabManage').hidden = true;
+  $('#fabActions').hidden = false;
 }
 function renderFabGestionList(tipo) {
   const list = $('#fabManageList');
@@ -11319,13 +11361,11 @@ function volverFabAcciones_() {
 }
 fabButton.addEventListener('click', () => {
   const willOpen = !fabMenu.classList.contains('is-open');
-  fabMenu.classList.toggle('is-open', willOpen);
-  fabButton.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-  $('#fabBackdrop').hidden = !willOpen;
-  if (willOpen) {
-    const panel = $('#fabManage').hidden ? $('#fabActions') : $('#fabManage');
-    panel.querySelector('button:not([disabled])').focus();
-  }
+  if (!willOpen) { closeFabMenu(); return; }
+  fabMenu.classList.add('is-open');
+  fabButton.setAttribute('aria-expanded', 'true');
+  $('#fabBackdrop').hidden = false;
+  $('#fabActions').querySelector('button:not([disabled])').focus();
 });
 fabMenu.addEventListener('click', e => {
   const action = e.target.closest('[data-fab-action]');
