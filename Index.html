@@ -1066,7 +1066,6 @@
   .heat-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   @container heatcard (width >= 480px) {
     .heat-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .heat-field-est { grid-column: 1 / -1; }
   }
   .heat-field-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
   /* Botones de igual ancho que no cambian de tamaño al seleccionar (la negrita no mueve nada). */
@@ -1074,14 +1073,17 @@
   .seg.heat-seg button { min-height: 32px; padding: 6px 12px; border-radius: var(--r-full); font-size: 13px; overflow: hidden; text-overflow: ellipsis; transition: background .15s, color .15s; }
   .seg.heat-seg button:not(.is-on):hover { background: var(--surface-container); color: var(--on-surface); }
   .seg.heat-seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-  /* El <select> del establecimiento se convierte en combobox (.cb, con favicon): misma altura que los segmentos. */
-  .heat-field-est .cb .input { min-height: 40px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; font-weight: 600; border-radius: var(--r-full); padding-left: 16px; }
-  .heat-field-est .cb.has-lead .input { padding-left: 42px; }
-  .heat-field-est .cb-lead { left: 12px; }
-  .heat-field-est .cb-caret { right: 16px; }
-  @container heatcard (width >= 760px) {
-    .heat-toolbar { grid-template-columns: auto auto minmax(220px, 340px); justify-content: start; }
-    .heat-field-est { grid-column: auto; }
+  /* Los <select> de establecimiento y categoría se convierten en combobox (.cb, con favicon / icono de
+     categoría): misma altura y forma que los segmentos. */
+  :is(.heat-field-est, .heat-field-cat) .cb .input { min-height: 40px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; font-weight: 600; border-radius: var(--r-full); padding-left: 16px; }
+  :is(.heat-field-est, .heat-field-cat) .cb.has-lead .input { padding-left: 42px; }
+  :is(.heat-field-est, .heat-field-cat) .cb-lead { left: 12px; }
+  :is(.heat-field-est, .heat-field-cat) .cb-caret { right: 16px; }
+  /* Icono de categoría (color propio) dentro del combobox. */
+  .cb-cat-ico { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; }
+  :is(.cb-lead, .cb-opt-lead) .cb-cat-ico svg { width: 16px; height: 16px; color: inherit; }
+  @container heatcard (width >= 1000px) {
+    .heat-toolbar { grid-template-columns: auto auto minmax(190px, 1fr) minmax(190px, 1fr); }
   }
   /* Fila del periodo: siempre presente (no aparece/desaparece al cambiar de rango) para que nada salte. */
   .heat-periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 12px; padding-top: 14px; border-top: 1px solid var(--surface-container); }
@@ -1960,6 +1962,12 @@
               <span class="heat-field-label" aria-hidden="true">Establecimiento</span>
               <select class="select" id="heatEst" aria-label="Establecimiento">
                 <option value="">Todos los establecimientos</option>
+              </select>
+            </div>
+            <div class="heat-field heat-field-cat">
+              <span class="heat-field-label" aria-hidden="true">Categoría</span>
+              <select class="select" id="heatCat" aria-label="Categoría">
+                <option value="">Todas las categorías</option>
               </select>
             </div>
           </div>
@@ -3378,12 +3386,13 @@ function setIconPick(hidden, value) {
 
 const HEAT_CFG_KEY = 'ff_heat_cfg';
 function leerHeatCfg_() {
-  const cfg = { medida: 'gasto', rango: '3m', est: '', offset: 0 };
+  const cfg = { medida: 'gasto', rango: '3m', est: '', cat: '', offset: 0 };
   try {
     const g = JSON.parse(localStorage.getItem(HEAT_CFG_KEY) || '{}');
     if (g.medida === 'gasto' || g.medida === 'movs') cfg.medida = g.medida;
     if (['mes', '3m', '12m'].includes(g.rango)) cfg.rango = g.rango;
     if (typeof g.est === 'string') cfg.est = g.est;
+    if (typeof g.cat === 'string') cfg.cat = g.cat;
   } catch (_) { /* cfg por defecto */ }
   return cfg;
 }
@@ -5849,19 +5858,37 @@ function isoDiaLocal_(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+// Fracción (0..1) de una tx imputable a una categoría: 1 si es su categoría única, la parte
+// proporcional en un gasto multicategoría (se prorratea sobre importe_en_defecto, como
+// obtenerCategoriasResumen) y 0 si no la toca. Las transferencias con categorías en
+// reparto_destino cuentan como movimiento de esa categoría (no suman gasto ni ingreso).
+function fraccionTxCategoria_(t, cat) {
+  const rep = parseRepartoCategoriasLocal_(t && t.reparto_categorias);
+  if (rep.length) {
+    const total = rep.reduce((s, r) => s + r.importe, 0);
+    const parte = rep.filter(r => r.categoria_id === cat).reduce((s, r) => s + r.importe, 0);
+    return total > 0 ? parte / total : 0;
+  }
+  if (t.categoria_id === cat) return 1;
+  return (parseRepartoFromTx_(t) || []).some(r => r.categoria_id === cat) ? 1 : 0;
+}
+
 // Agrega por día (YYYY-MM-DD): nº de movimientos, gasto e ingresos en la moneda por defecto.
 // est: '' = todos, '__ninguno__' = sin establecimiento, otro = id de establecimiento.
-function heatDiasTx_(txs, est) {
+// cat: '' = todas, otro = id de categoría (sólo cuenta la parte de esa categoría).
+function heatDiasTx_(txs, est, cat) {
   const porDia = new Map();
   (txs || []).forEach(t => {
     if (est && (est === '__ninguno__' ? t.establecimiento_id : t.establecimiento_id !== est)) return;
+    const f = cat ? fraccionTxCategoria_(t, cat) : 1;
+    if (!(f > 0)) return;
     const k = String(t.fecha || '').slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
     let d = porDia.get(k);
     if (!d) porDia.set(k, d = { n: 0, gasto: 0, ingreso: 0 });
     d.n++;
-    if (t.tipo === 'gasto') d.gasto += Math.abs(impDefLocal_(t));
-    else if (t.tipo === 'ingreso') d.ingreso += Math.abs(impDefLocal_(t));
+    if (t.tipo === 'gasto') d.gasto += Math.abs(impDefLocal_(t)) * f;
+    else if (t.tipo === 'ingreso') d.ingreso += Math.abs(impDefLocal_(t)) * f;
   });
   return porDia;
 }
@@ -6004,6 +6031,7 @@ function renderDashHeat_() {
   const hoy = new Date();
   const txs = Estado.bootstrap.transacciones || [];
   const estNombre = poblarHeatEst_(txs);
+  const catNombre = poblarHeatCat_(txs);
   // Navegación por periodos (un paso del propio rango): de 0 (actual) hacia atrás hasta el
   // periodo que contiene el movimiento más antiguo, para no dejar pasar a periodos vacíos sin fin.
   const minOffset = heatMinOffset_(txs, hoy, cfg.rango);
@@ -6017,11 +6045,11 @@ function renderDashHeat_() {
   $('#heatHoy').tabIndex = offset === 0 ? -1 : 0;
   host.innerHTML = heatmapTxHtml_({
     dias,
-    porDia: heatDiasTx_(txs, cfg.est),
+    porDia: heatDiasTx_(txs, cfg.est, cfg.cat),
     medida: cfg.medida,
     kHoy: isoDiaLocal_(hoy),
     moneda: Estado.bootstrap.moneda_por_defecto || 'EUR',
-    estNombre
+    estNombre: [estNombre, catNombre].filter(Boolean).join(' · ')
   });
   // El resumen del periodo va en la fila fija del periodo (la cabecera del mapa se oculta en Inicio).
   const meta = host.querySelector('.hm-meta');
@@ -6057,6 +6085,34 @@ function poblarHeatEst_(txs) {
   if (!cfg.est) return '';
   if (cfg.est === '__ninguno__') return 'Sin establecimiento';
   return (ests.find(e => e.id === cfg.est) || {}).nombre || '';
+}
+
+// Selector de categoría: sólo las que tienen movimientos (un gasto multicategoría cuenta en cada
+// una de sus categorías), con su recuento y en orden alfabético. Devuelve el nombre elegido.
+function poblarHeatCat_(txs) {
+  const sel = $('#heatCat');
+  const cuenta = new Map();
+  const sumar = id => { if (id) cuenta.set(id, (cuenta.get(id) || 0) + 1); };
+  txs.forEach(t => {
+    const ids = new Set(categoriasDeTx_(t));
+    (parseRepartoFromTx_(t) || []).forEach(r => { if (r.categoria_id) ids.add(r.categoria_id); });
+    ids.forEach(sumar);
+  });
+  const cats = catsAlfabetico_((Estado.bootstrap.categorias || []).filter(c => cuenta.has(c.id)));
+  const cfg = Estado.heat;
+  if (cfg.cat && !cats.some(c => c.id === cfg.cat)) cfg.cat = '';
+  const opts = '<option value="">Todas las categorías</option>'
+    + cats.map(c => `<option value="${escape(c.id)}">${escape(c.nombre)} (${cuenta.get(c.id)})</option>`).join('');
+  // No reescribir si no cambia: un sync en segundo plano cerraría el desplegable abierto.
+  if (sel && sel.dataset.opts !== opts) { sel.innerHTML = opts; sel.dataset.opts = opts; }
+  if (sel) sel.value = cfg.cat;
+  return cfg.cat ? ((cats.find(c => c.id === cfg.cat) || {}).nombre || '') : '';
+}
+
+// Icono de categoría (con su color) para el combobox.
+function leadCategoria_(id) {
+  const c = ((Estado.bootstrap && Estado.bootstrap.categorias) || []).find(x => x.id === id);
+  return c ? `<span class="cb-cat-ico" style="${tintCat(c.color)}">${icoCat(c)}</span>` : '';
 }
 
 // Meses (≤ 0) entre el mes actual y el del movimiento más antiguo.
@@ -6121,7 +6177,8 @@ $('#dashHeat').addEventListener('keydown', e => {
   }
 });
 $('#heatEst').addEventListener('change', e => setHeatCfg_({ est: e.target.value }));
-// Clic en un día con movimientos → Movimientos filtrado a ese día (y al establecimiento elegido).
+$('#heatCat').addEventListener('change', e => setHeatCfg_({ cat: e.target.value }));
+// Clic en un día con movimientos → Movimientos filtrado a ese día (y al establecimiento/categoría elegidos).
 $('#dashHeat').addEventListener('click', e => {
   const c = e.target.closest('.hm-cell[data-k]');
   if (!c) return;
@@ -6129,6 +6186,7 @@ $('#dashHeat').addEventListener('click', e => {
   Estado.filtros.desde = c.dataset.k;
   Estado.filtros.hasta = c.dataset.k;
   Estado.filtros.establecimiento_id = Estado.heat.est;
+  Estado.filtros.categoria_id = Estado.heat.cat;
   poblarFiltros();
   go('movimientos');
 });
@@ -9955,6 +10013,7 @@ $('#btnAddRepartoDest').addEventListener('click', addRepartoRow);
 // Van antes del enhance genérico de abajo, que ignora los ya convertidos.
 ['#txEstablecimiento', '#recEstablecimiento', '#ctaEstablecimiento', '#txLoteEstablecimiento', '#filtroEstablecimiento', '#heatEst']
   .forEach(s => enhanceSelect_($(s), { lead: leadEstablecimiento_ }));
+enhanceSelect_($('#heatCat'), { lead: leadCategoria_ });
 // El popup nativo de <select> se pinta mal con dos monitores de distinto escalado:
 // todos los .select usan el combobox, también los que se crean después.
 $$('select.select').forEach(s => enhanceSelect_(s));
