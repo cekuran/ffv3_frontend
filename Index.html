@@ -1058,23 +1058,57 @@
      Columnas = semanas, filas = L..D; la intensidad sale de cuartiles de los días con actividad.
      .hm-wrap es el contenedor de referencia: el alto de fila sale de su ancho (cqi) para que las
      celdas sean cuadradas hasta --hm-max; si no caben (año en móvil) .hm-scroll hace scroll horizontal. */
-  .dash-heat-h { flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-  /* La lista del combobox de establecimiento no debe recortarse por la tarjeta. */
-  .dash-heat-card { overflow: visible; min-width: 0; }
-  .dash-heat-ctrls { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-  .dash-heat-ctrls .seg { display: flex; flex-wrap: nowrap; gap: 4px; }
-  .dash-heat-ctrls .seg button { flex: 0 0 auto; padding: 6px 10px; }
-  /* El <select> del establecimiento se convierte en combobox (.cb, con favicon): versión compacta. */
-  .dash-heat-ctrls .cb { flex: 0 1 250px; }
-  .dash-heat-ctrls .cb .input { padding-top: 7px; padding-bottom: 7px; font-size: 13px; font-weight: 600; }
-  .dash-heat-ctrls .cb.has-lead .input { padding-left: 40px; }
-  .dash-heat-ctrls .cb-lead { left: 10px; }
-  @media (max-width: 600px) { .dash-heat-ctrls .cb { flex: 1 1 100%; } }
-  .dash-heat-mesnav { align-items: center; }
-  .dash-heat-mesnav[hidden] { display: none; }
-  .seg-control.dash-heat-mesnav button { min-width: 36px; padding: 2px 10px; font-size: 22px; line-height: 1; }
-  .seg-control.dash-heat-mesnav button:disabled { opacity: .35; cursor: default; }
-  .dash-heat-mesnav #heatMesLabel { min-width: 8.5em; padding: 4px 8px; text-align: center; font-size: 13px; font-weight: 600; }
+  /* La lista del combobox de establecimiento no debe recortarse por la tarjeta. La tarjeta es el
+     contenedor de la barra de filtros: la rejilla se reparte según su ancho, no el de la pantalla. */
+  .dash-heat-card { overflow: visible; min-width: 0; container: heatcard / inline-size; }
+  .dash-heat-h { margin-bottom: var(--s-3); }
+  .heat-toolbar { display: grid; gap: 12px 16px; grid-template-columns: minmax(0, 1fr); align-items: end; }
+  .heat-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  @container heatcard (width >= 480px) {
+    .heat-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .heat-field-est { grid-column: 1 / -1; }
+  }
+  .heat-field-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant); }
+  /* Botones de igual ancho que no cambian de tamaño al seleccionar (la negrita no mueve nada). */
+  .seg.heat-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 4px; padding: 4px; border-radius: var(--r-full); }
+  .seg.heat-seg button { min-height: 32px; padding: 6px 12px; border-radius: var(--r-full); font-size: 13px; overflow: hidden; text-overflow: ellipsis; transition: background .15s, color .15s; }
+  .seg.heat-seg button:not(.is-on):hover { background: var(--surface-container); color: var(--on-surface); }
+  .seg.heat-seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  /* El <select> del establecimiento se convierte en combobox (.cb, con favicon): misma altura que los segmentos. */
+  .heat-field-est .cb .input { min-height: 40px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; font-weight: 600; border-radius: var(--r-full); padding-left: 16px; }
+  .heat-field-est .cb.has-lead .input { padding-left: 42px; }
+  .heat-field-est .cb-lead { left: 12px; }
+  .heat-field-est .cb-caret { right: 16px; }
+  @container heatcard (width >= 760px) {
+    .heat-toolbar { grid-template-columns: auto auto minmax(220px, 340px); justify-content: start; }
+    .heat-field-est { grid-column: auto; }
+  }
+  /* Fila del periodo: siempre presente (no aparece/desaparece al cambiar de rango) para que nada salte. */
+  .heat-periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 12px; padding-top: 14px; border-top: 1px solid var(--surface-container); }
+  .heat-nav { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--r-full); background: var(--surface-container-low); }
+  .heat-nav button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--on-surface); transition: background .15s; }
+  .heat-nav button:hover:not(:disabled) { background: var(--surface-container); }
+  .heat-nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .heat-nav button:disabled { opacity: .3; cursor: default; }
+  .heat-nav-label { min-width: 10.5em; padding: 0 6px; text-align: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .heat-hoy { padding: 6px 12px; border-radius: var(--r-full); font-size: 12.5px; font-weight: 600; color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .heat-hoy:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+  /* Oculto pero ocupando su sitio: la fila no se recoloca al volver al periodo actual. */
+  .heat-hoy.is-hidden { visibility: hidden; }
+  .heat-meta { margin-inline-start: auto; font-size: 12.5px; font-weight: 500; color: var(--on-surface-variant); text-align: end; }
+  .heat-meta b { color: var(--on-surface); }
+  @container heatcard (width < 560px) {
+    .heat-meta { flex-basis: 100%; margin-inline-start: 0; text-align: start; }
+    .heat-periodo { gap: 8px; }
+    .heat-nav-label { min-width: 8.2em; padding: 0 2px; font-size: 13.5px; }
+    .heat-nav button { width: 32px; height: 32px; }
+    .heat-hoy { padding: 6px 10px; }
+  }
+  /* En Inicio la cabecera del mapa (título + resumen) ya está en la fila del periodo. */
+  .dash-heat-card .hm-head { display: none; }
+  @keyframes hm-in { from { opacity: .25; } to { opacity: 1; } }
+  .dash-heat-card .hm-grid, .dash-heat-card .hm-side { animation: hm-in .2s ease; }
+  @media (prefers-reduced-motion: reduce) { .dash-heat-card .hm-grid, .dash-heat-card .hm-side { animation: none; } }
   .hm-wrap { container: hm / inline-size; --hm-c: var(--amber); --hm-max: 22px; }
   .hm-wrap.hm-movs { --hm-c: var(--primary); }
   .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
@@ -1905,25 +1939,38 @@
         <div class="card col-12 dash-heat-card">
           <div class="card-h dash-heat-h">
             <h2>Mapa de calor</h2>
-            <div class="dash-heat-ctrls">
-              <div class="seg" id="segHeatMedida" role="group" aria-label="Métrica del mapa de calor">
+          </div>
+          <div class="heat-toolbar">
+            <div class="heat-field">
+              <span class="heat-field-label" id="heatLblMedida">Métrica</span>
+              <div class="seg heat-seg" id="segHeatMedida" role="group" aria-labelledby="heatLblMedida">
                 <button type="button" data-heat-medida="gasto" class="is-on" aria-pressed="true">Gasto</button>
                 <button type="button" data-heat-medida="movs" aria-pressed="false">Movimientos</button>
               </div>
-              <div class="seg" id="segHeatRango" role="group" aria-label="Periodo del mapa de calor">
+            </div>
+            <div class="heat-field">
+              <span class="heat-field-label" id="heatLblRango">Periodo</span>
+              <div class="seg heat-seg" id="segHeatRango" role="group" aria-labelledby="heatLblRango">
                 <button type="button" data-heat-rango="mes" aria-pressed="false">Mes</button>
                 <button type="button" data-heat-rango="3m" class="is-on" aria-pressed="true">3 meses</button>
                 <button type="button" data-heat-rango="12m" aria-pressed="false">Año</button>
               </div>
-              <div class="seg-control dash-heat-mesnav" id="heatMesNav" role="group" aria-label="Cambiar mes del mapa de calor" hidden>
-                <button type="button" data-heat-nav="-1" aria-label="Mes anterior">‹</button>
-                <span class="is-on" id="heatMesLabel" aria-live="polite">—</span>
-                <button type="button" data-heat-nav="1" aria-label="Mes siguiente">›</button>
-              </div>
-              <select class="select dash-heat-est" id="heatEst" aria-label="Establecimiento del mapa de calor">
+            </div>
+            <div class="heat-field heat-field-est">
+              <span class="heat-field-label" aria-hidden="true">Establecimiento</span>
+              <select class="select" id="heatEst" aria-label="Establecimiento">
                 <option value="">Todos los establecimientos</option>
               </select>
             </div>
+          </div>
+          <div class="heat-periodo" id="heatPeriodo">
+            <div class="heat-nav" role="group" aria-label="Cambiar periodo del mapa de calor">
+              <button type="button" data-heat-nav="-1" aria-label="Periodo anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+              <span class="heat-nav-label" id="heatPeriodoLabel" aria-live="polite">—</span>
+              <button type="button" data-heat-nav="1" aria-label="Periodo siguiente"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+            </div>
+            <button type="button" class="heat-hoy" id="heatHoy">Volver a hoy</button>
+            <div class="heat-meta" id="heatMeta" aria-live="polite"></div>
           </div>
           <div id="dashHeat"></div>
         </div>
@@ -3331,7 +3378,7 @@ function setIconPick(hidden, value) {
 
 const HEAT_CFG_KEY = 'ff_heat_cfg';
 function leerHeatCfg_() {
-  const cfg = { medida: 'gasto', rango: '3m', est: '', mesOffset: 0 };
+  const cfg = { medida: 'gasto', rango: '3m', est: '', offset: 0 };
   try {
     const g = JSON.parse(localStorage.getItem(HEAT_CFG_KEY) || '{}');
     if (g.medida === 'gasto' || g.medida === 'movs') cfg.medida = g.medida;
@@ -5833,20 +5880,39 @@ function heatNivel_(v, u) {
   return v <= u[0] ? 1 : v <= u[1] ? 2 : v <= u[2] ? 3 : 4;
 }
 
-// 'mes' = un mes natural completo (los días futuros salen vacíos); mesOffset lo desplaza hacia
-// atrás (-1 = mes anterior). '3m' = mes actual y los dos anteriores; '12m' = últimos 365 días.
-// Siempre en hora local.
-function heatDias_(rango, hoy, mesOffset) {
-  const off = rango === 'mes' ? (Number(mesOffset) || 0) : 0;
-  const fin = rango === 'mes'
-    ? new Date(hoy.getFullYear(), hoy.getMonth() + off + 1, 0)
-    : new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-  const ini = rango === 'mes' ? new Date(hoy.getFullYear(), hoy.getMonth() + off, 1)
-    : rango === '12m' ? new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - 364)
-    : new Date(hoy.getFullYear(), hoy.getMonth() - 2, 1);
+// Ventana de días por rango; offset (≤ 0) la desplaza hacia atrás un paso del propio rango
+// (HEAT_PASO meses): 'mes' = un mes natural completo (los días futuros salen vacíos);
+// '3m' = mes actual y los dos anteriores (offset 0 termina hoy; atrás, trimestres completos);
+// '12m' = últimos 365 días (atrás, 365 días que terminan a fin de mes). Siempre en hora local.
+const HEAT_PASO = { mes: 1, '3m': 3, '12m': 12 };
+function heatDias_(rango, hoy, offset) {
+  const off = Number(offset) || 0;
+  const y = hoy.getFullYear(), m = hoy.getMonth();
+  let ini, fin;
+  if (rango === 'mes') {
+    ini = new Date(y, m + off, 1);
+    fin = new Date(y, m + off + 1, 0);
+  } else if (rango === '12m') {
+    fin = off ? new Date(y, m + off * 12 + 1, 0) : new Date(y, m, hoy.getDate());
+    ini = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - 364);
+  } else {
+    fin = off ? new Date(y, m + off * 3 + 1, 0) : new Date(y, m, hoy.getDate());
+    ini = new Date(y, m + off * 3 - 2, 1);
+  }
   const dias = [];
   for (const d = new Date(ini); d <= fin; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
   return dias;
+}
+
+// "Diciembre 2026" para un único mes; "Oct – Dic 2026" / "Nov 2025 – Ene 2026" para varios.
+function heatPeriodoTxt_(dias) {
+  const a = dias[0], b = dias[dias.length - 1];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return cap(a.toLocaleDateString('es-ES', { month: 'long' })) + ' ' + a.getFullYear();
+  }
+  const corto = d => cap(d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''));
+  return corto(a) + (a.getFullYear() !== b.getFullYear() ? ' ' + a.getFullYear() : '') + ' – ' + corto(b) + ' ' + b.getFullYear();
 }
 
 function heatmapTxHtml_({ dias, porDia, medida, kHoy, moneda, estNombre }) {
@@ -5938,30 +6004,29 @@ function renderDashHeat_() {
   const hoy = new Date();
   const txs = Estado.bootstrap.transacciones || [];
   const estNombre = poblarHeatEst_(txs);
-  // Navegación por meses (sólo en 'mes'): de 0 (mes actual) hacia atrás hasta el mes del
-  // movimiento más antiguo, para no dejar pasar a meses vacíos sin fin.
-  const nav = $('#heatMesNav');
-  const enMes = cfg.rango === 'mes';
-  if (nav) nav.hidden = !enMes;
-  let mesOffset = 0;
-  if (enMes) {
-    const minOffset = heatMinMesOffset_(txs, hoy);
-    mesOffset = Math.min(0, Math.max(minOffset, cfg.mesOffset || 0));
-    cfg.mesOffset = mesOffset;
-    const ref = new Date(hoy.getFullYear(), hoy.getMonth() + mesOffset, 1);
-    const mesTxt = ref.toLocaleDateString('es-ES', { month: 'long' });
-    $('#heatMesLabel').textContent = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + ref.getFullYear();
-    nav.querySelector('[data-heat-nav="-1"]').disabled = mesOffset <= minOffset;
-    nav.querySelector('[data-heat-nav="1"]').disabled = mesOffset >= 0;
-  }
+  // Navegación por periodos (un paso del propio rango): de 0 (actual) hacia atrás hasta el
+  // periodo que contiene el movimiento más antiguo, para no dejar pasar a periodos vacíos sin fin.
+  const minOffset = heatMinOffset_(txs, hoy, cfg.rango);
+  const offset = Math.min(0, Math.max(minOffset, cfg.offset || 0));
+  cfg.offset = offset;
+  const dias = heatDias_(cfg.rango, hoy, offset);
+  $('#heatPeriodoLabel').textContent = heatPeriodoTxt_(dias);
+  $('#heatPeriodo [data-heat-nav="-1"]').disabled = offset <= minOffset;
+  $('#heatPeriodo [data-heat-nav="1"]').disabled = offset >= 0;
+  $('#heatHoy').classList.toggle('is-hidden', offset === 0);
+  $('#heatHoy').tabIndex = offset === 0 ? -1 : 0;
   host.innerHTML = heatmapTxHtml_({
-    dias: heatDias_(cfg.rango, hoy, mesOffset),
+    dias,
     porDia: heatDiasTx_(txs, cfg.est),
     medida: cfg.medida,
     kHoy: isoDiaLocal_(hoy),
     moneda: Estado.bootstrap.moneda_por_defecto || 'EUR',
     estNombre
   });
+  // El resumen del periodo va en la fila fija del periodo (la cabecera del mapa se oculta en Inicio).
+  const meta = host.querySelector('.hm-meta');
+  const metaHtml = meta ? meta.innerHTML : '';
+  if ($('#heatMeta').innerHTML !== metaHtml) $('#heatMeta').innerHTML = metaHtml;
   // Lo más reciente queda a la derecha: si hay scroll (año en móvil), empezar ahí.
   const sc = host.querySelector('.hm-scroll');
   if (sc) sc.scrollLeft = sc.scrollWidth;
@@ -6006,39 +6071,54 @@ function heatMinMesOffset_(txs, hoy) {
   return Math.min(0, off);
 }
 
+// Límite hacia atrás en pasos del rango: el periodo que aún contiene el mes más antiguo.
+function heatMinOffset_(txs, hoy, rango) {
+  return Math.ceil(heatMinMesOffset_(txs, hoy) / (HEAT_PASO[rango] || 1)) || 0;
+}
+
 function setHeatCfg_(cambios) {
   Object.assign(Estado.heat, cambios);
-  // El mes navegado es de la sesión: al volver se parte del mes actual.
-  const { mesOffset, ...persistir } = Estado.heat;
+  // El periodo navegado es de la sesión: al volver se parte del actual.
+  const { offset, ...persistir } = Estado.heat;
   try { localStorage.setItem(HEAT_CFG_KEY, JSON.stringify(persistir)); } catch (_) { /* sin persistencia */ }
   renderDashHeat_();
 }
-function moverHeatMes_(delta) {
-  if (Estado.heat.rango !== 'mes') return;
-  const btn = $(`#heatMesNav [data-heat-nav="${delta}"]`);
-  if (btn && btn.disabled) return;
-  setHeatCfg_({ mesOffset: (Estado.heat.mesOffset || 0) + delta });
+function moverHeatPeriodo_(delta) {
+  const btn = $(`#heatPeriodo [data-heat-nav="${delta}"]`);
+  if (btn && btn.disabled) return false;
+  setHeatCfg_({ offset: (Estado.heat.offset || 0) + delta });
+  return true;
 }
 $('#segHeatMedida').addEventListener('click', e => {
   const b = e.target.closest('[data-heat-medida]');
-  if (b) setHeatCfg_({ medida: b.dataset.heatMedida });
+  if (b && b.dataset.heatMedida !== Estado.heat.medida) setHeatCfg_({ medida: b.dataset.heatMedida });
 });
+// Cambiar de rango vuelve al periodo actual (un offset de meses no equivale a uno de años).
 $('#segHeatRango').addEventListener('click', e => {
   const b = e.target.closest('[data-heat-rango]');
-  if (b) setHeatCfg_({ rango: b.dataset.heatRango, mesOffset: 0 });
+  if (b && b.dataset.heatRango !== Estado.heat.rango) setHeatCfg_({ rango: b.dataset.heatRango, offset: 0 });
 });
-$('#heatMesNav').addEventListener('click', e => {
+$('#heatPeriodo').addEventListener('click', e => {
   const b = e.target.closest('[data-heat-nav]');
-  if (b) moverHeatMes_(Number(b.dataset.heatNav));
+  if (b) {
+    moverHeatPeriodo_(Number(b.dataset.heatNav));
+    // Si el botón pulsado queda deshabilitado (límite), el foco pasa al otro para no perderse.
+    if (b.disabled) { const otro = $(`#heatPeriodo [data-heat-nav="${-Number(b.dataset.heatNav)}"]`); if (otro && !otro.disabled) otro.focus(); }
+    return;
+  }
+  if (e.target.closest('#heatHoy')) {
+    setHeatCfg_({ offset: 0 });
+    $('#heatPeriodo [data-heat-nav="-1"]').focus();
+  }
 });
-// Con el foco en el mapa, ← / → cambian de mes.
+// Con el foco en el mapa, ← / → cambian de periodo.
 $('#dashHeat').addEventListener('keydown', e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  if (Estado.heat.rango !== 'mes') return;
   e.preventDefault();
-  moverHeatMes_(e.key === 'ArrowLeft' ? -1 : 1);
-  const sc = $('#dashHeat .hm-scroll');
-  if (sc) sc.focus();
+  if (moverHeatPeriodo_(e.key === 'ArrowLeft' ? -1 : 1)) {
+    const sc = $('#dashHeat .hm-scroll');
+    if (sc) sc.focus();
+  }
 });
 $('#heatEst').addEventListener('change', e => setHeatCfg_({ est: e.target.value }));
 // Clic en un día con movimientos → Movimientos filtrado a ese día (y al establecimiento elegido).
