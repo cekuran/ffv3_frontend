@@ -121,7 +121,7 @@
   .data-tabular { font-variant-numeric: tabular-nums; font-weight: 500; }
 
   /* === Layout === */
-  .app { min-height: 100dvh; padding-bottom: 96px; }
+  .app { min-height: 100dvh; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
   @media (min-width: 900px) { .app { padding-bottom: 0; padding-left: 280px; } }
 
   .header {
@@ -852,60 +852,74 @@
     #repMesNav, #repPdf, #repToggleAll { display: none !important; }
   }
 
-  /* === Bottom nav === */
+  /* === Bottom nav (móvil) ===
+     Barra flotante tipo "glass" (misma línea que timeTracker): la pestaña activa sube su
+     icono a una burbuja con degradado. El fondo sale de los tokens para funcionar en modo oscuro. */
   .bottom-nav {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
     z-index: 50;
-    background: var(--surface-container-lowest);
-    border-top: 1px solid var(--surface-container);
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: 560px;
+    margin: 0 auto;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0));
+    padding: 6px;
+    background: color-mix(in srgb, var(--surface-container-lowest) 86%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+    border: 1px solid color-mix(in srgb, var(--surface-container-lowest) 90%, transparent);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.16), 0 2px 6px rgba(11, 28, 48, 0.08);
   }
   @media (min-width: 900px) { .bottom-nav { display: none; } }
-  .bn-item {
+  .bn-item, .more-trigger {
     min-width: 0;
     width: 100%;
+    min-height: 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 4px 4px;
-    border-radius: var(--r-md);
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 4px 2px 3px;
+    border-radius: 16px;
     color: var(--on-surface-variant);
     font-size: 11px;
     font-weight: 600;
-    line-height: 1.1;
+    line-height: 1.2;
     text-align: center;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  .bn-item.is-active { color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
-  .bn-item .ico { width: 22px; height: 22px; }
+  .bn-item:hover, .more-trigger:hover { color: var(--primary); }
+  .bn-item:focus-visible, .more-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .bn-ico {
+    display: grid; place-items: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), width .2s, height .2s, background .2s, box-shadow .2s, color .2s;
+  }
+  .bn-ico .ico { width: 23px; height: 23px; }
+  .bn-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bn-item.is-active, .more-wrap.is-active .more-trigger, .more-trigger.is-open { color: var(--primary); font-weight: 700; }
+  .bn-item.is-active .bn-ico, .more-wrap.is-active .more-trigger .bn-ico {
+    width: 46px; height: 46px; margin: -8px 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary-container) 0%, var(--primary) 100%);
+    transform: translateY(-20px);
+    box-shadow: 0 0 0 5px var(--surface-container-lowest), 0 8px 18px rgba(var(--primary-rgb), 0.35);
+  }
+  .bn-item.is-active .bn-ico .ico, .more-wrap.is-active .more-trigger .bn-ico .ico { width: 24px; height: 24px; }
+  @media (prefers-color-scheme: dark) {
+    .bn-item.is-active .bn-ico, .more-wrap.is-active .more-trigger .bn-ico { color: var(--on-primary); }
+  }
+  @media (prefers-reduced-motion: reduce) { .bn-ico { transition: none; } }
 
   /* Más: trigger button + popup menu anchored above the bottom nav */
   .more-wrap { position: relative; min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
-  .more-trigger {
-    min-width: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 4px 4px;
-    border-radius: var(--r-md);
-    color: var(--on-surface-variant);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-    background: transparent;
-    cursor: pointer;
-  }
-  .more-wrap.is-active .more-trigger,
-  .more-trigger.is-open { color: var(--on-primary-container); background: var(--primary-container); }
   .more-dropdown {
     position: absolute; bottom: calc(100% + 10px); right: 0;
     z-index: 120; min-width: 200px; padding: var(--s-2);
@@ -953,6 +967,76 @@
   .fab:active { transform: scale(0.95); }
   @media (min-width: 900px) { .fab { bottom: 32px; right: 32px; } .fab-menu { bottom: 96px; right: 32px; } }
   @media (min-width: 900px) { .fab-menu { max-height: calc(100dvh - 120px); } }
+
+  /* === Mapa de calor de transacciones (Inicio) ===
+     Columnas = semanas, filas = L..D; la intensidad sale de cuartiles de los días con actividad.
+     .hm-wrap es el contenedor de referencia: el alto de fila sale de su ancho (cqi) para que las
+     celdas sean cuadradas hasta --hm-max; si no caben (año en móvil) .hm-scroll hace scroll horizontal. */
+  .dash-heat-h { flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+  .dash-heat-ctrls { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .dash-heat-ctrls .seg { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .dash-heat-ctrls .seg button { flex: 0 0 auto; padding: 6px 10px; }
+  .hm-wrap { container: hm / inline-size; --hm-c: var(--amber); --hm-max: 22px; }
+  .hm-wrap.hm-movs { --hm-c: var(--primary); }
+  .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+  .hm-meta { font-weight: 500; font-size: 12px; color: var(--on-surface-variant); }
+  .hm-meta b { color: var(--on-surface); }
+  .hm-body { display: grid; gap: 14px 24px; }
+  .hm-main { min-width: 0; container-type: inline-size; }
+  .hm-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 2px 2px 4px; }
+  .hm-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+  .hm-grid {
+    --hm-cell: clamp(11px, calc((100cqi - 20px - var(--hm-cols) * 3px) / var(--hm-cols)), var(--hm-max));
+    display: grid; gap: 3px; width: 100%; min-width: max-content;
+    grid-template-columns: 16px repeat(var(--hm-cols), minmax(11px, 1fr));
+    grid-template-rows: 14px repeat(7, var(--hm-cell));
+  }
+  .hm-grid.hm-big { --hm-max: 34px; gap: 4px; grid-template-columns: 18px repeat(var(--hm-cols), minmax(26px, 1fr)); grid-template-rows: 16px repeat(7, 34px); }
+  .hm-month { grid-row: 1; font-size: 10px; line-height: 14px; font-weight: 500; color: var(--on-surface-variant); white-space: nowrap; text-transform: capitalize; }
+  .hm-big .hm-month { font-size: 11px; font-weight: 600; color: var(--on-surface); }
+  .hm-dow { grid-column: 1; font-size: 9.5px; line-height: 1; font-weight: 500; color: var(--outline); display: flex; align-items: center; position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface-container-lowest); box-shadow: -4px 0 0 var(--surface-container-lowest), 3px 0 0 var(--surface-container-lowest); }
+  .hm-big .hm-dow { font-size: 10.5px; font-weight: 600; }
+  .hm-cell { display: grid; place-items: center; min-width: 11px; height: 100%; border-radius: 3px; background: var(--surface-container-low); outline: 1px solid color-mix(in srgb, var(--outline) 14%, transparent); outline-offset: -1px; transition: scale .12s ease; }
+  .hm-cell[data-k] { cursor: pointer; }
+  .hm-big .hm-cell { border-radius: 6px; }
+  .hm-big .hm-cell::after { content: attr(data-d); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--on-surface) 55%, transparent); }
+  .hm-big .hm-cell.hm-l3::after, .hm-big .hm-cell.hm-l4::after { color: rgba(255, 255, 255, .92); }
+  @media (prefers-color-scheme: dark) {
+    .hm-big .hm-cell.hm-l3::after, .hm-big .hm-cell.hm-l4::after { color: #0b1c30; }
+  }
+  .hm-cell.hm-l1 { background: color-mix(in srgb, var(--hm-c) 28%, var(--surface-container-lowest)); }
+  .hm-cell.hm-l2 { background: color-mix(in srgb, var(--hm-c) 52%, var(--surface-container-lowest)); }
+  .hm-cell.hm-l3 { background: color-mix(in srgb, var(--hm-c) 76%, var(--surface-container-lowest)); }
+  .hm-cell.hm-l4 { background: var(--hm-c); }
+  .hm-cell.hm-future { background: transparent; outline-style: dashed; }
+  .hm-big .hm-cell.hm-future::after { color: var(--outline-variant); }
+  .hm-cell.hm-today { outline: 2px solid var(--on-surface); outline-offset: 0; }
+  @media (hover: hover) {
+    .hm-grid .hm-cell[data-k]:hover { scale: 1.18; outline: 2px solid var(--on-surface); outline-offset: 0; position: relative; z-index: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hm-cell { transition: none; } }
+  .hm-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 6px; font-size: 11px; color: var(--on-surface-variant); }
+  .hm-legend .hm-cell { width: 11px; height: 11px; }
+  .hm-legend .hm-cell:first-of-type { margin-inline-start: 4px; }
+  .hm-legend .hm-cell:last-of-type { margin-inline-end: 4px; }
+  /* Desglose por día de la semana: 7 columnas compactas debajo del mapa; tarjeta lateral si hay sitio */
+  .hm-side { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .hm-side-title { grid-column: 1 / -1; font-size: 10.5px; font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .hm-wd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 8px; font-size: 11px; min-width: 0; }
+  .hm-wd.is-best { background: color-mix(in srgb, var(--hm-c) 12%, var(--surface-container-lowest)); }
+  .hm-wd.is-best .hm-wd-name { font-weight: 700; }
+  .hm-wd-name { font-weight: 500; }
+  .hm-wd-bar { width: 100%; height: 5px; background: var(--surface-container-low); border-radius: var(--r-full); overflow: hidden; }
+  .hm-wd-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--hm-c); }
+  .hm-wd-val { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @container hm (width >= 720px) {
+    .hm-body { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); align-items: center; }
+    .hm-side { grid-template-columns: 1fr; gap: 2px; padding: 12px 14px; border: 1px solid var(--surface-container); border-radius: var(--r-lg); }
+    .hm-wd { flex-direction: row; gap: 10px; padding: 4px 6px; }
+    .hm-wd-name { width: 34px; flex: none; }
+    .hm-wd-bar { flex: 1; height: 7px; }
+    .hm-wd-val { width: 72px; text-align: end; flex: none; }
+  }
 
   /* === Sheet / Modal === */
   .sheet-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -1718,6 +1802,26 @@
         </div>
       </div>
 
+      <div class="bento" style="margin-bottom: var(--s-7);">
+        <div class="card col-12 dash-heat-card">
+          <div class="card-h dash-heat-h">
+            <h2>Mapa de calor</h2>
+            <div class="dash-heat-ctrls">
+              <div class="seg" id="segHeatMedida" role="group" aria-label="Métrica del mapa de calor">
+                <button type="button" data-heat-medida="gasto" class="is-on" aria-pressed="true">Gasto</button>
+                <button type="button" data-heat-medida="movs" aria-pressed="false">Movimientos</button>
+              </div>
+              <div class="seg" id="segHeatRango" role="group" aria-label="Periodo del mapa de calor">
+                <button type="button" data-heat-rango="mes" aria-pressed="false">Mes</button>
+                <button type="button" data-heat-rango="3m" class="is-on" aria-pressed="true">3 meses</button>
+                <button type="button" data-heat-rango="12m" aria-pressed="false">Año</button>
+              </div>
+            </div>
+          </div>
+          <div id="dashHeat"></div>
+        </div>
+      </div>
+
       <div class="section-h">
         <h2>Mis cuentas</h2>
         <span class="link" data-go="cuentas">Ver todas →</span>
@@ -2319,15 +2423,15 @@
   </main>
 
   <!-- Bottom nav (mobile) -->
-  <nav class="bottom-nav">
-    <div class="bn-item is-active" data-route="dashboard"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Inicio</div>
-    <div class="bn-item" data-route="cuentas"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4H4zm0 6h16v10H4zm3 3h6v2H7z"/></svg>Cuentas</div>
-    <div class="bn-item" data-route="movimientos"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v3H4zm0 5h16v2H4zm0 4h10v2H4z"/></svg>Movimientos</div>
-    <div class="bn-item" data-route="presupuesto"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V8l7-5 7 5v13h-4v-7H9v7z"/></svg>Presupuesto</div>
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="bn-item is-active" data-route="dashboard" aria-current="page"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></span><span class="bn-label">Inicio</span></button>
+    <button type="button" class="bn-item" data-route="cuentas"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v4H4zm0 6h16v10H4zm3 3h6v2H7z"/></svg></span><span class="bn-label">Cuentas</span></button>
+    <button type="button" class="bn-item" data-route="movimientos"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v3H4zm0 5h16v2H4zm0 4h10v2H4z"/></svg></span><span class="bn-label">Movimientos</span></button>
+    <button type="button" class="bn-item" data-route="presupuesto"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V8l7-5 7 5v13h-4v-7H9v7z"/></svg></span><span class="bn-label">Presupuesto</span></button>
     <div class="more-wrap">
       <button class="more-trigger" type="button" id="moreMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Más opciones">
-        <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
-        Más
+        <span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></span>
+        <span class="bn-label">Más</span>
       </button>
       <div class="more-dropdown" id="moreDropdown" role="menu">
         <button class="more-dropdown-item" type="button" data-route="reportes" role="menuitem">
@@ -3136,6 +3240,17 @@ function setIconPick(hidden, value) {
   hidden.dispatchEvent(new Event('change'));
 }
 
+const HEAT_CFG_KEY = 'ff_heat_cfg';
+function leerHeatCfg_() {
+  const cfg = { medida: 'gasto', rango: '3m' };
+  try {
+    const g = JSON.parse(localStorage.getItem(HEAT_CFG_KEY) || '{}');
+    if (g.medida === 'gasto' || g.medida === 'movs') cfg.medida = g.medida;
+    if (['mes', '3m', '12m'].includes(g.rango)) cfg.rango = g.rango;
+  } catch (_) { /* cfg por defecto */ }
+  return cfg;
+}
+
 const Estado = {
   bootstrap: { cuentas: [], categorias: [], establecimientos: [], transacciones: [], recurrentes: [], presupuestos: [], resumen: null, sesion: null, version: '', hojas: [], hojaActivaId: '', divisas: { default_codigo: 'EUR', items: [] }, tiposCambio: [], moneda_por_defecto: 'EUR', viajes: { items: [], moneda_por_defecto: 'EUR' } },
   viajeSeleccionadoId: '',
@@ -3144,6 +3259,7 @@ const Estado = {
   viajeDetalleCache: null,
   filtros: { cuenta_id: '', subcuenta_id: '', tipo: '', categoria_id: '', establecimiento_id: '', desde: '', hasta: '', monto_min: '', monto_max: '', q: '' },
   dashFiltros: { cuenta_id: '', tipo: '', categoria_id: '', q: '' },
+  heat: leerHeatCfg_(),
   movOrden: { campo: 'fecha', direccion: 'desc' },
   movSel: new Set(),
   movVisibles: [],
@@ -5011,7 +5127,7 @@ function closeMoreMenu() {
 function updateMoreMenuActive(route) {
   const wrap = $('.more-wrap');
   if (!wrap) return;
-  wrap.classList.toggle('is-active', ['conciliar', 'reportes', 'graficos', 'recurrentes', 'categorias', 'establecimientos', 'admin'].includes(route));
+  wrap.classList.toggle('is-active', ['conciliar', 'reportes', 'graficos', 'recurrentes', 'categorias', 'establecimientos', 'viajes', 'admin'].includes(route));
 }
 
 let _txSyncToken = 0;
@@ -5308,7 +5424,11 @@ function go(route) {
   if (sinHojas && !isAdmin && route !== 'configuracion') route = 'sinHojas';
   if (route === 'admin' && !isAdmin) route = 'sinHojas';
   $$('.view').forEach(v => v.classList.toggle('is-active', v.dataset.view === route));
-  $$('.nav-item, .bn-item[data-route]').forEach(n => n.classList.toggle('is-active', n.dataset.route === route));
+  $$('.nav-item, .bn-item[data-route]').forEach(n => {
+    const on = n.dataset.route === route;
+    n.classList.toggle('is-active', on);
+    if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
   updateMoreMenuActive(route);
   location.hash = '#/' + route;
   // Si no hay hojas y no somos admin, evitamos cualquier render de datos.
@@ -5507,6 +5627,7 @@ function renderDashboard() {
 
   // Movimientos recientes
   renderDashTx_();
+  renderDashHeat_();
 
   // Próximos pagos — los 6 más cercanos desde hoy, calculados por el backend
   const all = (resumen.proximos || []).slice();
@@ -5571,6 +5692,180 @@ function renderDashTx_() {
     : '';
   $('#dashTx').innerHTML = subtitulo + (txs.length ? txs.map(txRow).join('') : emptyHtml('Sin movimientos', 'Registra un gasto o ingreso.'));
 }
+
+// === Mapa de calor de transacciones (Inicio) ===
+// Columnas = semanas, filas = L..D (mismo diseño que el de recurrentes de timeTracker).
+const HM_DOW = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+function isoDiaLocal_(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// Agrega por día (YYYY-MM-DD): nº de movimientos, gasto e ingresos en la moneda por defecto.
+function heatDiasTx_(txs) {
+  const porDia = new Map();
+  (txs || []).forEach(t => {
+    const k = String(t.fecha || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    let d = porDia.get(k);
+    if (!d) porDia.set(k, d = { n: 0, gasto: 0, ingreso: 0 });
+    d.n++;
+    if (t.tipo === 'gasto') d.gasto += Math.abs(impDefLocal_(t));
+    else if (t.tipo === 'ingreso') d.ingreso += Math.abs(impDefLocal_(t));
+  });
+  return porDia;
+}
+
+// Cuartiles de los días con actividad: un gasto excepcional no aplana al resto del mapa.
+function heatUmbrales_(vals) {
+  const s = vals.filter(v => v > 0).sort((a, b) => a - b);
+  if (!s.length) return null;
+  const q = p => s[Math.floor(p * (s.length - 1))];
+  return [q(0.25), q(0.5), q(0.75), s[s.length - 1]];
+}
+
+function heatNivel_(v, u) {
+  if (!(v > 0) || !u) return 0;
+  if (v >= u[3]) return 4;
+  return v <= u[0] ? 1 : v <= u[1] ? 2 : v <= u[2] ? 3 : 4;
+}
+
+// 'mes' = mes en curso completo (los días futuros salen vacíos); '3m' = mes actual y los dos
+// anteriores; '12m' = últimos 365 días. Siempre en hora local.
+function heatDias_(rango, hoy) {
+  const fin = rango === 'mes'
+    ? new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)
+    : new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  const ini = rango === 'mes' ? new Date(hoy.getFullYear(), hoy.getMonth(), 1)
+    : rango === '12m' ? new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - 364)
+    : new Date(hoy.getFullYear(), hoy.getMonth() - 2, 1);
+  const dias = [];
+  for (const d = new Date(ini); d <= fin; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+  return dias;
+}
+
+function heatmapTxHtml_({ dias, porDia, medida, kHoy, moneda }) {
+  const movs = medida === 'movs';
+  const fmtV = v => movs ? String(v) : fmtMoneda(v, moneda);
+  const fmtCompacto = new Intl.NumberFormat('es-ES', movs
+    ? { maximumFractionDigits: 1 }
+    : { style: 'currency', currency: moneda, notation: 'compact', maximumFractionDigits: 1 });
+  const valor = x => x ? (movs ? x.n : x.gasto) : 0;
+  const dowIdx = d => (d.getDay() + 6) % 7;
+  const lead = dowIdx(dias[0]);
+  const nCols = Math.ceil((lead + dias.length) / 7);
+  const big = nCols <= 6;
+  const u = heatUmbrales_(dias.filter(d => isoDiaLocal_(d) <= kHoy).map(d => valor(porDia.get(isoDiaLocal_(d)))));
+  const wd = Array.from({ length: 7 }, () => ({ suma: 0, dias: 0 }));
+  let total = 0, activos = 0, maxV = 0, maxK = '';
+  let prevMonth = -1;
+  const months = [];
+  const cells = dias.map((d, i) => {
+    const k = isoDiaLocal_(d);
+    const col = Math.floor((lead + i) / 7) + 2;
+    const row = dowIdx(d) + 2;
+    if (d.getMonth() !== prevMonth && (row === 2 || i === 0)) {
+      prevMonth = d.getMonth();
+      months.push(`<span class="hm-month" style="grid-column:${col} / span 3">${escape(d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''))}</span>`);
+    }
+    const futuro = k > kHoy;
+    const x = futuro ? null : porDia.get(k);
+    const v = valor(x);
+    if (!futuro) {
+      wd[row - 2].suma += v; wd[row - 2].dias++;
+      total += v;
+      if (v > 0) activos++;
+      if (v > maxV) { maxV = v; maxK = k; }
+    }
+    const head = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const tip = futuro ? head
+      : x ? `${head}\n${x.n} ${x.n === 1 ? 'movimiento' : 'movimientos'}\nGasto: ${fmtMoneda(x.gasto, moneda)}\nIngresos: ${fmtMoneda(x.ingreso, moneda)}`
+      : `${head}: sin movimientos`;
+    const lv = futuro ? -1 : heatNivel_(v, u);
+    const cls = 'hm-cell' + (lv < 0 ? ' hm-future' : lv ? ' hm-l' + lv : '') + (k === kHoy ? ' hm-today' : '');
+    return `<span class="${cls}" style="grid-column:${col};grid-row:${row}" data-d="${d.getDate()}"${x ? ` data-k="${k}"` : ''} title="${escape(tip)}"></span>`;
+  }).join('');
+  const dows = (big ? ['L', 'M', 'X', 'J', 'V', 'S', 'D'] : ['L', '', 'X', '', 'V', '', ''])
+    .map((t, i) => `<span class="hm-dow" style="grid-row:${i + 2}">${t}</span>`).join('');
+  const medias = wd.map(x => x.dias ? x.suma / x.dias : 0);
+  const maxMedia = Math.max(0, ...medias);
+  const best = maxMedia > 0 ? medias.indexOf(maxMedia) : -1;
+  const side = medias.map((m, i) => `<div class="hm-wd${i === best ? ' is-best' : ''}" title="${HM_DOW[i]}: ${escape(movs ? m.toFixed(1).replace('.', ',') + ' mov./día' : fmtMoneda(m, moneda) + '/día')}">
+      <span class="hm-wd-name">${HM_DOW[i]}</span>
+      <span class="hm-wd-bar"><i style="width:${maxMedia ? Math.round(m * 100 / maxMedia) : 0}%"></i></span>
+      <span class="hm-wd-val">${m ? escape(fmtCompacto.format(m)) : '—'}</span>
+    </div>`).join('');
+  const metaTxt = !activos ? 'Sin movimientos en el periodo'
+    : movs ? `<b>${total}</b> ${total === 1 ? 'movimiento' : 'movimientos'} en ${activos} ${activos === 1 ? 'día' : 'días'}`
+    : `Total <b>${escape(fmtV(total))}</b> · ${activos} ${activos === 1 ? 'día' : 'días'} con gasto`;
+  const maxTxt = maxK ? ` · máx. <b>${escape(fmtV(maxV))}</b> el ${escape(fmtFechaCorta_(maxK))}` : '';
+  const ariaTxt = metaTxt.replace(/<[^>]+>/g, '');
+  return `<div class="hm-wrap${movs ? ' hm-movs' : ''}">
+    <div class="hm-head"><span>${movs ? 'Movimientos por día' : 'Gasto por día'}</span><span class="hm-meta">${metaTxt}${maxTxt}</span></div>
+    <div class="hm-body">
+      <div class="hm-main">
+        <div class="hm-scroll" tabindex="0" role="region" aria-label="Mapa de calor: ${escape(ariaTxt)}">
+          <div class="hm-grid${big ? ' hm-big' : ''}" style="--hm-cols:${nCols}">${months.join('')}${dows}${cells}</div>
+        </div>
+        <div class="hm-legend" aria-hidden="true">Menos<span class="hm-cell"></span><span class="hm-cell hm-l1"></span><span class="hm-cell hm-l2"></span><span class="hm-cell hm-l3"></span><span class="hm-cell hm-l4"></span>Más</div>
+      </div>
+      <div class="hm-side" role="group" aria-label="Media por día de la semana">
+        <div class="hm-side-title">Media por día de la semana</div>${side}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderDashHeat_() {
+  const host = $('#dashHeat');
+  if (!host) return;
+  const cfg = Estado.heat;
+  $$('#segHeatMedida [data-heat-medida]').forEach(b => {
+    const on = b.dataset.heatMedida === cfg.medida;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $$('#segHeatRango [data-heat-rango]').forEach(b => {
+    const on = b.dataset.heatRango === cfg.rango;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const hoy = new Date();
+  host.innerHTML = heatmapTxHtml_({
+    dias: heatDias_(cfg.rango, hoy),
+    porDia: heatDiasTx_(Estado.bootstrap.transacciones),
+    medida: cfg.medida,
+    kHoy: isoDiaLocal_(hoy),
+    moneda: Estado.bootstrap.moneda_por_defecto || 'EUR'
+  });
+  // Lo más reciente queda a la derecha: si hay scroll (año en móvil), empezar ahí.
+  const sc = host.querySelector('.hm-scroll');
+  if (sc) sc.scrollLeft = sc.scrollWidth;
+}
+
+function setHeatCfg_(cambios) {
+  Object.assign(Estado.heat, cambios);
+  try { localStorage.setItem(HEAT_CFG_KEY, JSON.stringify(Estado.heat)); } catch (_) { /* sin persistencia */ }
+  renderDashHeat_();
+}
+$('#segHeatMedida').addEventListener('click', e => {
+  const b = e.target.closest('[data-heat-medida]');
+  if (b) setHeatCfg_({ medida: b.dataset.heatMedida });
+});
+$('#segHeatRango').addEventListener('click', e => {
+  const b = e.target.closest('[data-heat-rango]');
+  if (b) setHeatCfg_({ rango: b.dataset.heatRango });
+});
+// Clic en un día con movimientos → Movimientos filtrado a ese día.
+$('#dashHeat').addEventListener('click', e => {
+  const c = e.target.closest('.hm-cell[data-k]');
+  if (!c) return;
+  Object.keys(Estado.filtros).forEach(k => { Estado.filtros[k] = ''; });
+  Estado.filtros.desde = c.dataset.k;
+  Estado.filtros.hasta = c.dataset.k;
+  poblarFiltros();
+  go('movimientos');
+});
 
 function emptyHtml(t, s) {
   return `<div class="empty">
